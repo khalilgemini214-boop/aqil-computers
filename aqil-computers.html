@@ -1116,9 +1116,7 @@ body.on-ledger .tabbar{display:none}
 .sync-form{display:grid;gap:11px;margin-top:12px}
 .sync-form .field{display:grid;gap:5px}
 .sync-err{margin-top:10px;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,125,141,.3);background:rgba(255,125,141,.09);color:var(--red);font-size:11.5px;line-height:1.5}
-.sync-config{width:100%;min-height:132px;resize:vertical;font-family:var(--mono);font-size:11px;line-height:1.55}
 .sync-modal .modal-body{display:block}
-.sync-modal .sync-note + .flabel{margin-top:10px}
 .sync-modal .flabel{display:block;margin:12px 0 5px}
 @media(max-width:900px){
   .sc-text{display:none}
@@ -1716,7 +1714,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -3834,7 +3832,6 @@ function loadDemoFlow() {
    ============================================================ */
 
 const SYNC_KEY = 'aqil_sync_v1';
-const SYNC_CFG_KEY = 'aqil_fb_config_v1';
 const SYNC_COLLS = ['items', 'sales', 'accounts', 'ledger', 'rateHistory'];
 const SYNC_ALL = SYNC_COLLS.concat('meta');
 const SYNC_OVERLAP = 5 * 60 * 1000;   /* re-read the last 5 min so nothing slips past the cursor */
@@ -3844,15 +3841,16 @@ const SYNC_DEBOUNCE = 900;
 const SYNC_RETRY_MAX = 60 * 1000;
 const FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
-/* Paste the Firebase web config here, or use Cloud sync → Setup on the device.
-   This object is public by design — Firestore rules are what protect the data. */
+/* The Firebase project this app talks to. Public by design — the Firestore
+   rules (request.auth.uid == shopId) are what keep each shop's data private. */
 const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyCN8RddkEAfOZu9PeOfeyfwemNmdQFFzuY',
+  authDomain: 'aqilcomputer.firebaseapp.com',
+  projectId: 'aqilcomputer',
+  storageBucket: 'aqilcomputer.firebasestorage.app',
+  messagingSenderId: '847456128832',
+  appId: '1:847456128832:web:7f1981c3f6d6a2a40474a5',
+  measurementId: 'G-GX7YHPFWB5'
 };
 
 /* ---------------- local sync bookkeeping ---------------- */
@@ -3910,18 +3908,10 @@ const syncRT = {
 };
 
 /* ---------------- config ---------------- */
+/* Baked into the build — there is no setup screen. A device only needs the
+   email + password of an account created in the Firebase console. */
 function firebaseConfig() {
-  if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) return FIREBASE_CONFIG;
-  try {
-    const raw = localStorage.getItem(SYNC_CFG_KEY);
-    if (!raw) return null;
-    const c = JSON.parse(raw);
-    if (c && c.apiKey && c.projectId) return c;
-  } catch (e) { /* ignore */ }
-  return null;
-}
-function storeConfig(c) {
-  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+  return FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId ? FIREBASE_CONFIG : null;
 }
 function syncConfigured() { return !!firebaseConfig(); }
 function syncConnected() { return !!(sync.shopId && syncRT.user); }
@@ -4429,7 +4419,7 @@ function friendlyAuthError(err) {
   if (/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(code)) return 'Wrong email or password.';
   if (/too-many-requests/.test(code)) return 'Too many attempts. Wait a minute and try again.';
   if (/network-request-failed/.test(code)) return 'No internet connection.';
-  if (/operation-not-allowed/.test(code)) return 'Email sign-in is not enabled in Firebase.';
+  if (/operation-not-allowed|configuration-not-found/.test(code)) return 'Email sign-in is not enabled in Firebase. Turn it on in Authentication → Sign-in method.';
   return syncErrText(err);
 }
 
@@ -4446,7 +4436,6 @@ function syncWhen(ms) {
 
 function syncStatusInfo() {
   const n = pendingCount();
-  if (!syncConfigured()) return { state: 'off', label: 'Set up', n: 0 };
   if (!syncConnected()) {
     if (navigator.onLine === false && sync.shopId) return { state: 'off', label: 'Offline', n };
     return { state: 'off', label: 'Sign in', n };
@@ -4492,16 +4481,7 @@ function rebuildSyncModal() {
 }
 
 function syncModalBody() {
-  if (!syncConfigured()) return syncSetupBody();
-  if (!syncConnected()) return syncSigninBody();
-  return syncStatusBody();
-}
-
-function syncSetupBody() {
-  return '<div class="sync-note" style="margin-top:0">Cloud sync is not set up yet. Paste the <b>firebaseConfig</b> object from Firebase (Project settings → Your apps → Web).</div>' +
-    '<label class="flabel" for="sync-config">Firebase config</label>' +
-    '<textarea class="inp sync-config" id="sync-config" rows="7" spellcheck="false" placeholder="{&#10;  &quot;apiKey&quot;: &quot;...&quot;,&#10;  &quot;projectId&quot;: &quot;...&quot;&#10;}"></textarea>' +
-    '<div class="sync-note">This is a public identifier, not a password. Firestore rules keep the records private to your account.</div>';
+  return syncConnected() ? syncStatusBody() : syncSigninBody();
 }
 
 function syncSigninBody() {
@@ -4534,10 +4514,6 @@ function syncStatusBody() {
 }
 
 function syncModalFooter() {
-  if (!syncConfigured()) {
-    return '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
-      '<button type="button" class="btn primary" data-action="sync-save-config">Save config</button>';
-  }
   if (!syncConnected()) {
     return '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
       '<button type="submit" form="sync-form" class="btn primary">' + icon('lock') + ' Sign in</button>';
@@ -4549,7 +4525,7 @@ function syncModalFooter() {
 }
 
 function openSyncModal() {
-  syncRT.modalMode = !syncConfigured() ? 'setup' : (syncConnected() ? 'status' : 'signin');
+  syncRT.modalMode = syncConnected() ? 'status' : 'signin';
   openModal(modalShell({
     title: 'Cloud sync',
     sub: 'Firebase · same data on every device',
@@ -4558,35 +4534,6 @@ function openSyncModal() {
     footer: '<div id="sync-foot" style="display:contents">' + syncModalFooter() + '</div>'
   }));
   updateSyncUI();
-}
-
-function parseConfig(text) {
-  let raw = String(text || '').trim();
-  if (!raw) return null;
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try { return JSON.parse(raw.slice(start, end + 1)); } catch (e) { return null; }
-}
-
-function saveConfigFlow() {
-  const ta = $('#sync-config');
-  const cfg = parseConfig(ta && ta.value);
-  if (!cfg || !cfg.apiKey || !cfg.projectId) {
-    toast('That does not look like a Firebase config.', 'err');
-    return;
-  }
-  if (!storeConfig(cfg)) {
-    toast('Could not save the config on this device.', 'err');
-    return;
-  }
-  syncRT.sdk = null;
-  syncRT.sdkPromise = null;
-  syncRT.backend = null;
-  syncRT.modalMode = 'signin';
-  rebuildSyncModal();
-  updateSyncUI();
-  toast('Firebase config saved. Sign in to connect.', 'ok');
 }
 
 function signOutFlow() {
@@ -4638,7 +4585,9 @@ async function submitSyncForm(form) {
 /* ---------------- boot ---------------- */
 function initSync() {
   renderSyncChip();
-  if (syncConfigured()) {
+  /* Only a device that has signed in before loads the SDK at start, so a fresh
+     install still makes no network requests until the user taps the chip. */
+  if (sync.uid) {
     loadSdk().then(() => {
       updateSyncUI();
       if (syncConnected() && pendingCount()) schedulePush(1500);
@@ -4851,7 +4800,6 @@ document.addEventListener('click', (e) => {
     case 'sync-now': pushPending(); break;
     case 'sync-fetch': fetchCloud(); break;
     case 'sync-signout': signOutFlow(); break;
-    case 'sync-save-config': saveConfigFlow(); break;
     case 'check-update': checkForUpdates({}); break;
     case 'update-available': showUpdateSheet(); break;
     case 'reload-app': reloadApp(); break;

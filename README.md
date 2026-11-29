@@ -11,24 +11,32 @@ All data is stored on the device (`localStorage`). Cloud sync is optional and of
 
 ## Cloud sync (optional)
 
-Tap the **cloud button in the header** to set it up. Once connected:
+Tap the **cloud button in the header** and sign in. The Firebase project is already
+built into the app, so a device only needs the email and password of an account
+created in the Firebase console. Once connected:
 
 - **Every add / edit / delete uploads automatically** (about a second after the change).
 - **The number on the cloud button** is how many records are still waiting to upload. It is `0`/hidden when everything is in.
 - **Fetch** (in the cloud panel) pulls everything that changed on other devices since this device's last fetch. Nothing is pulled automatically, so a device never overwrites what you are doing.
 - **Deletes travel too.** A deleted record becomes a tombstone in Firestore instead of disappearing, so a device that was offline still learns about the delete.
 
+The first sign-in on a device **merges**: it pulls what is already in Firestore,
+then uploads everything that device had saved locally. Nothing is thrown away.
+
 The app keeps working offline. Changes queue up and upload when the connection comes back; the badge shows how many are waiting.
 
 ### Firebase setup (once)
+
+The web config lives in `FIREBASE_CONFIG` at the top of the cloud sync section
+(`online.js`, or search `apiKey` in `aqil-computers.html`). Change the project by
+editing it there and rebuilding — there is no setup screen in the app.
 
 1. Create a project at https://console.firebase.google.com (skip Analytics).
 2. **Firestore Database** → Create database → production mode → pick a region (e.g. `asia-south1`). The region is permanent.
 3. **Authentication** → Sign-in method → **Email/Password** → Enable.
 4. **Authentication** → Users → **Add user** (email + password). There is no sign-up screen in the app — accounts are created here.
-5. **Project settings** → Your apps → Web (`</>`) → copy the `firebaseConfig` object.
-6. Paste it into the app: cloud button → **Setup** → paste → **Save config**. It is stored on that device, so repeat on each device (or bake it into `FIREBASE_CONFIG` in `aqil-computers.html`).
-7. **Firestore → Rules** → paste this and publish:
+5. **Project settings** → Your apps → Web (`</>`) → copy the `firebaseConfig` values into `FIREBASE_CONFIG`.
+6. **Firestore → Rules** → paste this and publish:
 
 ```
 rules_version = '2';
