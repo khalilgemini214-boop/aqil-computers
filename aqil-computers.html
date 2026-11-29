@@ -1081,6 +1081,60 @@ body.on-ledger .tabbar{display:none}
 .upd-note svg{width:11px;height:11px;flex:none;color:var(--mint);margin-top:2px}
 .upd-link{margin-top:11px;padding:8px 9px;border-radius:8px;border:1px dashed var(--line-2);font-family:var(--mono);font-size:8px;color:var(--dim);word-break:break-all;line-height:1.5}
 
+/* ---------- cloud sync ---------- */
+.sync-chip{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:9px;flex:none;
+  border:1px solid var(--line);background:rgba(148,180,215,.045);color:var(--muted);
+  font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;transition:.15s;
+}
+.sync-chip svg{width:14px;height:14px}
+.sync-chip:hover{color:var(--txt);border-color:var(--line-2);background:rgba(148,180,215,.09)}
+.sync-chip[data-state="ok"]{color:var(--mint);border-color:rgba(94,234,212,.22);background:rgba(94,234,212,.08)}
+.sync-chip[data-state="pending"]{color:var(--gold);border-color:rgba(246,196,83,.26);background:rgba(246,196,83,.09)}
+.sync-chip[data-state="error"]{color:var(--red);border-color:rgba(255,125,141,.3);background:rgba(255,125,141,.09)}
+.sync-chip[data-state="busy"]{color:var(--blue);border-color:rgba(106,168,255,.28);background:rgba(106,168,255,.09)}
+.sync-chip[data-state="busy"] svg{animation:sync-pulse 1.1s ease-in-out infinite}
+@keyframes sync-pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.sc-badge{
+  min-width:16px;height:16px;padding:0 4px;border-radius:6px;display:grid;place-items:center;
+  font-size:9px;font-weight:700;font-family:var(--mono);letter-spacing:0;
+  background:var(--gold);color:#2a1d02;
+}
+.sc-badge[hidden]{display:none}
+.sync-chip[data-state="error"] .sc-badge{background:var(--red);color:#2b0a0f}
+
+.sync-hero{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(148,180,215,.04)}
+.sync-orb{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(148,180,215,.07);color:var(--muted)}
+.sync-orb svg{width:19px;height:19px}
+.sync-orb[data-state="ok"]{background:rgba(94,234,212,.12);color:var(--mint)}
+.sync-orb[data-state="pending"]{background:rgba(246,196,83,.12);color:var(--gold)}
+.sync-orb[data-state="error"]{background:rgba(255,125,141,.12);color:var(--red)}
+.sync-orb[data-state="busy"]{background:rgba(106,168,255,.12);color:var(--blue)}
+.sync-hero b{display:block;font-size:13px;font-weight:650}
+.sync-hero span{display:block;font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.sync-note{font-size:11px;line-height:1.6;color:var(--dim);margin-top:10px}
+.sync-form{display:grid;gap:11px;margin-top:12px}
+.sync-form .field{display:grid;gap:5px}
+.sync-err{margin-top:10px;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,125,141,.3);background:rgba(255,125,141,.09);color:var(--red);font-size:11.5px;line-height:1.5}
+.sync-config{width:100%;min-height:132px;resize:vertical;font-family:var(--mono);font-size:11px;line-height:1.55}
+.sync-modal .modal-body{display:block}
+.sync-modal .sync-note + .flabel{margin-top:10px}
+.sync-modal .flabel{display:block;margin:12px 0 5px}
+@media(max-width:900px){
+  .sc-text{display:none}
+  .sync-chip{padding:0 8px;gap:5px}
+}
+@media(max-width:380px){
+  .sync-chip{padding:0 6px}
+}
+
+.sync-count{display:flex;align-items:baseline;gap:9px;margin-top:9px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(148,180,215,.03)}
+.sync-count b{font-family:var(--mono);font-size:21px;font-weight:600;line-height:1;color:var(--gold)}
+.sync-count[data-zero="1"] b{color:var(--mint)}
+.sync-count span{font-size:11px;color:var(--dim)}
+.sync-chip[data-state="error"] .sc-badge{background:var(--gold);color:#2a1d02}
+.sync-chip[data-state="error"]{background:rgba(255,125,141,.055)}
+
 /* ============================================================
    LIGHT THEME — "daylight workshop"
    Applies only when <html data-theme="light">.
@@ -1499,6 +1553,23 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .toast{border-color:rgba(7,23,41,.22)}
 
 
+/* cloud sync */
+[data-theme="light"] .sync-chip{background:rgba(20,52,84,.035);border-color:var(--line);color:var(--muted)}
+[data-theme="light"] .sync-chip:hover{background:rgba(20,52,84,.07);border-color:var(--line-2);color:var(--txt)}
+[data-theme="light"] .sync-chip[data-state="ok"]{background:rgba(15,158,142,.09);border-color:rgba(15,158,142,.25)}
+[data-theme="light"] .sync-chip[data-state="pending"]{background:rgba(161,98,7,.09);border-color:rgba(161,98,7,.25)}
+[data-theme="light"] .sync-chip[data-state="error"]{background:rgba(217,45,74,.08);border-color:rgba(217,45,74,.25)}
+[data-theme="light"] .sync-chip[data-state="busy"]{background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.25)}
+[data-theme="light"] .sc-badge{color:#fff}
+[data-theme="light"] .sync-hero{background:rgba(20,52,84,.03)}
+[data-theme="light"] .sync-orb{background:rgba(20,52,84,.05)}
+[data-theme="light"] .sync-orb[data-state="ok"]{background:rgba(15,158,142,.1)}
+[data-theme="light"] .sync-orb[data-state="pending"]{background:rgba(161,98,7,.1)}
+[data-theme="light"] .sync-orb[data-state="error"]{background:rgba(217,45,74,.1)}
+[data-theme="light"] .sync-orb[data-state="busy"]{background:rgba(37,99,235,.1)}
+[data-theme="light"] .sync-err{background:rgba(217,45,74,.06)}
+[data-theme="light"] .sync-count{background:rgba(20,52,84,.03)}
+
 </style>
 </head>
 <body>
@@ -1537,6 +1608,7 @@ body.on-ledger .tabbar{display:none}
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.7A8.6 8.6 0 0 1 9.3 3.5a8.6 8.6 0 1 0 11.2 11.2Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h9.4a4.1 4.1 0 0 0 .5-8.2 6 6 0 0 0-11.6 1.3A3.7 3.7 0 0 0 7 18.5Z"/></symbol>
 </svg>
 
 <div class="shell">
@@ -1590,6 +1662,11 @@ body.on-ledger .tabbar{display:none}
         <span>Aqil Computers</span>
       </div>
       <div class="tb-right">
+        <button class="sync-chip" id="sync-chip" type="button" data-action="open-sync" data-state="off" title="Cloud sync" aria-label="Cloud sync">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cloud"/></svg>
+          <span class="sc-text">Sync</span>
+          <b class="sc-badge" hidden>0</b>
+        </button>
         <button class="icon-btn" id="theme-toggle" data-action="toggle-theme" title="Switch theme" aria-label="Switch theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sun"/></svg>
         </button>
@@ -1639,7 +1716,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -1742,41 +1819,40 @@ function openingRates() {
   const date = todayISO();
   const ts = Date.now();
   return ['AED', 'AFN', 'USD'].map((cur, i) => ({
-    id: uid('rt'), ts: ts + i, date, cur, rate: DEFAULT_RATES[cur], old: null, note: 'Opening rate'
+    id: uid('rt'), ts: ts + i, date, cur, rate: DEFAULT_RATES[cur], old: null, note: 'Opening rate',
+    updatedAt: ts + i, deviceId: ''
   }));
 }
 
 function blankState() {
   return {
-    v: 2,
+    v: 3,
     rates: { ...DEFAULT_RATES },
     rateHistory: openingRates(),
     items: [],
     sales: [],
     accounts: [],
-    ledger: []
+    ledger: [],
+    tombstones: []
   };
 }
 
-function normalizeState(p) {
-  const s = blankState();
-  if (!p || typeof p !== 'object') return s;
-  s.v = 2;
-  s.rates = { ...DEFAULT_RATES };
-  if (p.rates && typeof p.rates === 'object') {
-    ['AED', 'AFN', 'USD'].forEach((c) => {
-      const n = num(p.rates[c]);
-      if (n > 0) s.rates[c] = n;
-    });
-  }
-  s.rateHistory = Array.isArray(p.rateHistory) ? p.rateHistory.filter((h) => h && h.cur && num(h.rate) > 0)
-    .map((h) => ({
-      id: h.id || uid('rt'), ts: num(h.ts) || Date.now(), date: h.date || todayISO(),
-      cur: h.cur, rate: num(h.rate), old: h.old == null ? null : num(h.old), note: h.note || ''
-    })) : s.rateHistory;
-  if (!s.rateHistory.length) s.rateHistory = openingRates();
+/* Every record carries the moment it last changed, so two devices can agree
+   who wrote last. Records saved before cloud sync existed fall back to their
+   creation time. */
+const recordStamp = (x) => num(x.updatedAt) || num(x.createdAt) || num(x.ts) || 1;
+const recordDevice = (x) => String(x.deviceId || '');
 
-  s.items = Array.isArray(p.items) ? p.items.filter((x) => x && x.id).map((x) => ({
+function normalizeRate(h) {
+  return {
+    id: h.id || uid('rt'), ts: num(h.ts) || Date.now(), date: h.date || todayISO(),
+    cur: h.cur, rate: num(h.rate), old: h.old == null ? null : num(h.old), note: h.note || '',
+    updatedAt: recordStamp(h), deviceId: recordDevice(h)
+  };
+}
+
+function normalizeItem(x, rates) {
+  return {
     id: x.id,
     date: x.date || todayISO(),
     name: String(x.name || 'Untitled lot'),
@@ -1790,19 +1866,26 @@ function normalizeState(p) {
     handle: !!x.handle,
     loaded: !!x.loaded,
     rates: {
-      AED: num(x.rates && x.rates.AED) > 0 ? num(x.rates.AED) : s.rates.AED,
-      AFN: num(x.rates && x.rates.AFN) > 0 ? num(x.rates.AFN) : s.rates.AFN,
-      USD: num(x.rates && x.rates.USD) > 0 ? num(x.rates.USD) : s.rates.USD
+      AED: num(x.rates && x.rates.AED) > 0 ? num(x.rates.AED) : rates.AED,
+      AFN: num(x.rates && x.rates.AFN) > 0 ? num(x.rates.AFN) : rates.AFN,
+      USD: num(x.rates && x.rates.USD) > 0 ? num(x.rates.USD) : rates.USD
     },
-    createdAt: num(x.createdAt) || Date.now()
-  })) : [];
+    createdAt: num(x.createdAt) || Date.now(),
+    updatedAt: recordStamp(x),
+    deviceId: recordDevice(x)
+  };
+}
 
-  s.accounts = Array.isArray(p.accounts) ? p.accounts.filter((a) => a && a.id).map((a) => ({
+function normalizeAccount(a) {
+  return {
     id: a.id, name: String(a.name || 'Account'), phone: String(a.phone || ''),
-    createdAt: num(a.createdAt) || Date.now()
-  })) : [];
+    createdAt: num(a.createdAt) || Date.now(),
+    updatedAt: recordStamp(a), deviceId: recordDevice(a)
+  };
+}
 
-  s.sales = Array.isArray(p.sales) ? p.sales.filter((x) => x && x.id && x.itemId).map((x) => ({
+function normalizeSale(x) {
+  return {
     id: x.id,
     itemId: x.itemId,
     itemName: String(x.itemName || ''),
@@ -1818,11 +1901,13 @@ function normalizeState(p) {
     accountId: x.accountId || null,
     accountName: x.accountName || '',
     note: x.note || '',
-    ts: num(x.ts) || Date.now()
-  })) : [];
+    ts: num(x.ts) || Date.now(),
+    updatedAt: recordStamp(x), deviceId: recordDevice(x)
+  };
+}
 
-  const saleIds = new Set(s.sales.map((x) => x.id));
-  s.ledger = Array.isArray(p.ledger) ? p.ledger.filter((e) => e && e.id && e.accountId).map((e) => ({
+function normalizeLedger(e) {
+  return {
     id: e.id,
     accountId: e.accountId,
     date: e.date || todayISO(),
@@ -1832,8 +1917,38 @@ function normalizeState(p) {
     cur: CURRENCIES.includes(e.cur) ? e.cur : 'PKR',
     amount: num(e.amount) || num(e.amountPKR),
     details: String(e.details || ''),
-    refSaleId: e.refSaleId || null
-  })) : [];
+    refSaleId: e.refSaleId || null,
+    updatedAt: recordStamp(e), deviceId: recordDevice(e)
+  };
+}
+
+function normalizeTombstone(t) {
+  return { coll: String(t.coll || ''), id: String(t.id || ''), updatedAt: num(t.updatedAt) || 1 };
+}
+
+function normalizeState(p) {
+  const s = blankState();
+  if (!p || typeof p !== 'object') return s;
+  s.v = 3;
+  s.rates = { ...DEFAULT_RATES };
+  if (p.rates && typeof p.rates === 'object') {
+    ['AED', 'AFN', 'USD'].forEach((c) => {
+      const n = num(p.rates[c]);
+      if (n > 0) s.rates[c] = n;
+    });
+  }
+  s.rateHistory = Array.isArray(p.rateHistory) ? p.rateHistory.filter((h) => h && h.cur && num(h.rate) > 0)
+    .map(normalizeRate) : s.rateHistory;
+  if (!s.rateHistory.length) s.rateHistory = openingRates();
+
+  s.items = Array.isArray(p.items) ? p.items.filter((x) => x && x.id).map((x) => normalizeItem(x, s.rates)) : [];
+  s.accounts = Array.isArray(p.accounts) ? p.accounts.filter((a) => a && a.id).map(normalizeAccount) : [];
+  s.sales = Array.isArray(p.sales) ? p.sales.filter((x) => x && x.id && x.itemId).map(normalizeSale) : [];
+
+  const saleIds = new Set(s.sales.map((x) => x.id));
+  s.ledger = Array.isArray(p.ledger) ? p.ledger.filter((e) => e && e.id && e.accountId).map(normalizeLedger) : [];
+  s.tombstones = Array.isArray(p.tombstones)
+    ? p.tombstones.filter((t) => t && t.coll && t.id).map(normalizeTombstone) : [];
   s.sales.forEach((x) => { if (x.accountId && !s.accounts.some((a) => a.id === x.accountId)) x.accountId = null; });
   s.ledger = s.ledger.filter((e) => s.accounts.some((a) => a.id === e.accountId) && (!e.refSaleId || saleIds.has(e.refSaleId)));
   return s;
@@ -1853,11 +1968,17 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(state));
-    return true;
   } catch (err) {
     toast('Could not save — browser storage is full or blocked.', 'err');
     return false;
   }
+  /* Cloud sync bookkeeping (online.js). Never let it break a save. */
+  try {
+    if (typeof syncAfterSave === 'function') syncAfterSave();
+  } catch (err) {
+    console.warn('Sync bookkeeping failed', err);
+  }
+  return true;
 }
 
 function storageBytes() {
@@ -3439,16 +3560,22 @@ function deleteSaleFlow(id) {
 function deleteAccountFlow(id) {
   const acc = accountById(id);
   if (!acc) return;
-  const n = state.ledger.filter((e) => e.accountId === id).length;
+  const entries = state.ledger.filter((e) => e.accountId === id).length;
+  const sales = state.sales.filter((s) => s.accountId === id).length;
+  if (entries || sales) {
+    const bits = [];
+    if (sales) bits.push(sales + ' sale' + (sales === 1 ? '' : 's'));
+    if (entries) bits.push(entries + ' ledger entr' + (entries === 1 ? 'y' : 'ies'));
+    toast('<b>' + esc(acc.name) + '</b> has ' + bits.join(' and ') + '. Delete or move them before deleting the account.', 'err');
+    return;
+  }
   openConfirm({
     title: 'Delete account?',
-    body: 'Delete <b>' + esc(acc.name) + '</b>' + (n ? ' and its <b>' + n + '</b> ledger entries' : '') + '?<br>Past sales stay in Stock out, but the credit record will be removed.',
+    body: 'Delete <b>' + esc(acc.name) + '</b>?<br>The account has no transactions, so nothing else is affected.',
     cta: 'Delete account',
     danger: true,
     onConfirm() {
       state.accounts = state.accounts.filter((a) => a.id !== id);
-      state.ledger = state.ledger.filter((e) => e.accountId !== id);
-      state.sales.forEach((s) => { if (s.accountId === id) s.accountId = null; });
       saveState();
       closeAllModals();
       if (getRoute().view === 'account') {
@@ -3547,7 +3674,8 @@ function handleImportFile(file) {
     const counts = parsed.items.length + ' lots, ' + parsed.sales.length + ' sales, ' + parsed.accounts.length + ' accounts';
     openConfirm({
       title: 'Replace all data?',
-      body: 'Import <b>' + esc(file.name) + '</b> (' + counts + ').<br>This replaces everything currently saved in this browser.',
+      body: 'Import <b>' + esc(file.name) + '</b> (' + counts + ').<br>This replaces everything currently saved in this browser' +
+        (typeof syncConnected === 'function' && syncConnected() ? ' and uploads the replacement to the cloud' : '') + '.',
       cta: 'Import backup', danger: true,
       onConfirm() {
         state = normalizeState(parsed);
@@ -3568,7 +3696,9 @@ function resetAllData() {
   openConfirm({
     title: 'Erase everything?',
     body: 'All lots, sales, accounts, ledger entries and rate history will be permanently removed from this browser.',
-    warning: 'Export a backup first if you might need this data.',
+    warning: typeof syncConnected === 'function' && syncConnected()
+      ? 'Cloud sync is on: this also clears the copy on your other devices.'
+      : 'Export a backup first if you might need this data.',
     cta: 'Erase all data', danger: true,
     onConfirm() {
       state = blankState();
@@ -3687,6 +3817,855 @@ function loadDemoFlow() {
     toast('<b>Demo workspace loaded.</b> Clear it anytime from Backup & data.', 'ok');
   }
 }
+
+
+/* ============================================================
+   CLOUD SYNC — Firebase Auth + Firestore
+   ------------------------------------------------------------
+   localStorage stays the source of truth. Every save is diffed
+   against the previous one; changed records are queued with an
+   `updatedAt` stamp and pushed automatically. Deleted records
+   leave a tombstone so the delete travels to other devices.
+
+   The cloud is only READ when Fetch is pressed (plus once, when
+   a device connects for the first time). Two timestamps per doc:
+     updatedAt        client millis, decides last-write-wins
+     serverUpdatedAt  Firestore server time, drives the fetch cursor
+   ============================================================ */
+
+const SYNC_KEY = 'aqil_sync_v1';
+const SYNC_CFG_KEY = 'aqil_fb_config_v1';
+const SYNC_COLLS = ['items', 'sales', 'accounts', 'ledger', 'rateHistory'];
+const SYNC_ALL = SYNC_COLLS.concat('meta');
+const SYNC_OVERLAP = 5 * 60 * 1000;   /* re-read the last 5 min so nothing slips past the cursor */
+const SYNC_BATCH = 400;               /* Firestore allows 500 writes per batch */
+const SYNC_PAGE = 300;
+const SYNC_DEBOUNCE = 900;
+const SYNC_RETRY_MAX = 60 * 1000;
+const FB_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+
+/* Paste the Firebase web config here, or use Cloud sync → Setup on the device.
+   This object is public by design — Firestore rules are what protect the data. */
+const FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: ''
+};
+
+/* ---------------- local sync bookkeeping ---------------- */
+function blankSync() {
+  return {
+    v: 1, deviceId: uid('dev'), uid: '', shopId: '', email: '',
+    cursor: 0, ratesAt: 0, lastPush: 0, lastPull: 0, pending: {}
+  };
+}
+
+function loadSync() {
+  const base = blankSync();
+  try {
+    const raw = localStorage.getItem(SYNC_KEY);
+    if (!raw) return base;
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return base;
+    base.deviceId = String(p.deviceId || base.deviceId);
+    base.uid = String(p.uid || '');
+    base.shopId = String(p.shopId || '');
+    base.email = String(p.email || '');
+    base.cursor = num(p.cursor);
+    base.ratesAt = num(p.ratesAt);
+    base.lastPush = num(p.lastPush);
+    base.lastPull = num(p.lastPull);
+    if (p.pending && typeof p.pending === 'object') {
+      Object.keys(p.pending).forEach((k) => {
+        if (/^(items|sales|accounts|ledger|rateHistory|meta)\//.test(k)) base.pending[k] = num(p.pending[k]) || 1;
+      });
+    }
+    return base;
+  } catch (e) {
+    return base;
+  }
+}
+
+let sync = loadSync();
+function saveSync() {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (e) { /* storage full */ }
+}
+
+const syncRT = {
+  status: 'idle',        /* idle | busy | error */
+  error: '',
+  user: null,
+  sdk: null,
+  sdkPromise: null,
+  backend: null,
+  pushing: false,
+  pulling: false,
+  timer: 0,
+  retry: 0,
+  fetched: null,
+  modalMode: ''
+};
+
+/* ---------------- config ---------------- */
+function firebaseConfig() {
+  if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) return FIREBASE_CONFIG;
+  try {
+    const raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    if (c && c.apiKey && c.projectId) return c;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+function storeConfig(c) {
+  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+}
+function syncConfigured() { return !!firebaseConfig(); }
+function syncConnected() { return !!(sync.shopId && syncRT.user); }
+function pendingCount() { return Object.keys(sync.pending).length; }
+
+/* ---------------- change detection ---------------- */
+let syncSnapshot = null;
+
+/* updatedAt and deviceId are sync metadata, not content — a save that only
+   touches them must not look like a change. */
+function recordSignature(rec) {
+  const copy = Object.assign({}, rec);
+  delete copy.updatedAt;
+  delete copy.deviceId;
+  return JSON.stringify(copy);
+}
+
+function snapshotState() {
+  const snap = { items: {}, sales: {}, accounts: {}, ledger: {}, rateHistory: {}, meta: { rates: JSON.stringify(state.rates) } };
+  SYNC_COLLS.forEach((coll) => {
+    (state[coll] || []).forEach((rec) => { snap[coll][rec.id] = recordSignature(rec); });
+  });
+  return snap;
+}
+
+function enqueue(coll, id, ts) { sync.pending[coll + '/' + id] = num(ts) || Date.now(); }
+
+function addTombstone(coll, id, ts) {
+  if (!Array.isArray(state.tombstones)) state.tombstones = [];
+  const found = state.tombstones.find((t) => t.coll === coll && t.id === id);
+  if (found) { found.updatedAt = Math.max(num(found.updatedAt), ts); return; }
+  state.tombstones.push({ coll, id, updatedAt: ts });
+}
+
+function dropTombstone(coll, id) {
+  if (!Array.isArray(state.tombstones)) return;
+  state.tombstones = state.tombstones.filter((t) => !(t.coll === coll && t.id === id));
+}
+
+/* Called by saveState() in core.js, after localStorage is written. */
+function syncAfterSave() {
+  if (!state) return;
+  const next = snapshotState();
+  if (!syncSnapshot) { syncSnapshot = next; return; }
+  const prev = syncSnapshot;
+  syncSnapshot = next;
+  if (!syncConfigured()) return;
+
+  const changes = [];
+  SYNC_COLLS.forEach((coll) => {
+    const a = prev[coll] || {};
+    const b = next[coll] || {};
+    Object.keys(b).forEach((id) => { if (a[id] !== b[id]) changes.push({ coll, id, kind: 'set' }); });
+    Object.keys(a).forEach((id) => { if (!(id in b)) changes.push({ coll, id, kind: 'del' }); });
+  });
+  if (prev.meta.rates !== next.meta.rates) changes.push({ coll: 'meta', id: 'rates', kind: 'set' });
+  if (!changes.length) return;
+
+  const now = Date.now();
+  changes.forEach((c) => {
+    if (c.coll === 'meta') {
+      sync.ratesAt = now;
+      enqueue('meta', 'rates', now);
+      return;
+    }
+    if (c.kind === 'set') {
+      const rec = (state[c.coll] || []).find((r) => r.id === c.id);
+      if (!rec) return;
+      rec.updatedAt = now;
+      rec.deviceId = sync.deviceId;
+      dropTombstone(c.coll, c.id);
+      enqueue(c.coll, c.id, now);
+    } else {
+      addTombstone(c.coll, c.id, now);
+      enqueue(c.coll, c.id, now);
+    }
+  });
+  saveSync();
+  updateSyncUI();
+  schedulePush();
+}
+
+/* ---------------- payloads ---------------- */
+function payloadFor(coll, id) {
+  if (coll === 'meta') {
+    if (id !== 'rates') return null;
+    return { rates: Object.assign({}, state.rates), updatedAt: num(sync.ratesAt) || Date.now() };
+  }
+  const rec = (state[coll] || []).find((r) => r.id === id);
+  if (rec) {
+    const out = {};
+    Object.keys(rec).forEach((k) => { if (k !== 'updatedAt' && k !== 'deviceId') out[k] = rec[k]; });
+    out.id = rec.id;
+    out.updatedAt = num(rec.updatedAt) || Date.now();
+    out.deleted = false;
+    return out;
+  }
+  const t = (state.tombstones || []).find((x) => x.coll === coll && x.id === id);
+  if (t) {
+    const ts = num(t.updatedAt) || Date.now();
+    return { id, deleted: true, deletedAt: ts, updatedAt: ts };
+  }
+  return null;
+}
+
+function currentStamp(coll, id) {
+  if (coll === 'meta') return num(sync.ratesAt);
+  const rec = (state[coll] || []).find((r) => r.id === id);
+  if (rec) return num(rec.updatedAt);
+  const t = (state.tombstones || []).find((x) => x.coll === coll && x.id === id);
+  return t ? num(t.updatedAt) : 0;
+}
+
+/* ---------------- merge rules (last write wins) ---------------- */
+function remoteNewer(remoteTs, remoteDev, localTs, localDev) {
+  if (remoteTs !== localTs) return remoteTs > localTs;
+  return String(remoteDev || '') > String(localDev || '');
+}
+
+function normalizeRecord(coll, doc) {
+  if (coll === 'items') return doc.id ? normalizeItem(doc, state.rates) : null;
+  if (coll === 'accounts') return doc.id ? normalizeAccount(doc) : null;
+  if (coll === 'sales') return doc.id && doc.itemId ? normalizeSale(doc) : null;
+  if (coll === 'ledger') return doc.id && doc.accountId ? normalizeLedger(doc) : null;
+  if (coll === 'rateHistory') return doc.id && doc.cur && num(doc.rate) > 0 ? normalizeRate(doc) : null;
+  return null;
+}
+
+function mergeRates(doc) {
+  const remoteTs = num(doc.updatedAt) || 1;
+  if (remoteTs <= num(sync.ratesAt)) return false;
+  const r = doc.rates;
+  if (!r || typeof r !== 'object') return false;
+  ['AED', 'AFN', 'USD'].forEach((c) => {
+    const v = num(r[c]);
+    if (v > 0) state.rates[c] = v;
+  });
+  sync.ratesAt = remoteTs;
+  return true;
+}
+
+/* Returns true when the local state actually changed. */
+function mergeRemote(coll, doc) {
+  if (coll === 'meta') return mergeRates(doc);
+  const id = String(doc.id || '');
+  if (!id) return false;
+  const remoteTs = num(doc.updatedAt) || 1;
+  const remoteDev = String(doc.deviceId || '');
+  const list = state[coll] || (state[coll] = []);
+  const local = list.find((r) => r.id === id);
+  const tomb = (state.tombstones || []).find((t) => t.coll === coll && t.id === id);
+
+  if (doc.deleted) {
+    let changed = false;
+    if (local) {
+      if (!remoteNewer(remoteTs, remoteDev, num(local.updatedAt), String(local.deviceId || ''))) {
+        /* Our copy is newer: push it again so the cloud follows us. */
+        enqueue(coll, id, num(local.updatedAt));
+        return false;
+      }
+      state[coll] = list.filter((r) => r.id !== id);
+      changed = true;
+    }
+    if (!tomb || num(tomb.updatedAt) < remoteTs) {
+      addTombstone(coll, id, remoteTs);
+      changed = true;
+    }
+    return changed;
+  }
+
+  if (tomb && num(tomb.updatedAt) >= remoteTs) {
+    /* We deleted this later than the remote edit: send the delete again. */
+    enqueue(coll, id, num(tomb.updatedAt));
+    return false;
+  }
+  if (local) {
+    if (!remoteNewer(remoteTs, remoteDev, num(local.updatedAt), String(local.deviceId || ''))) return false;
+    if (recordSignature(local) === recordSignature(doc)) return false;
+  }
+  const clean = normalizeRecord(coll, doc);
+  if (!clean) return false;
+  clean.updatedAt = remoteTs;
+  clean.deviceId = remoteDev;
+  if (local) {
+    const idx = list.findIndex((r) => r.id === id);
+    if (idx >= 0) list[idx] = clean; else list.push(clean);
+  } else {
+    list.push(clean);
+  }
+  dropTombstone(coll, id);
+  return true;
+}
+
+/* ---------------- Firebase backend ---------------- */
+function waitForUser(ms) {
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    const tick = () => {
+      if (syncRT.user) return resolve(syncRT.user);
+      if (Date.now() - t0 > (ms || 4000)) return resolve(null);
+      setTimeout(tick, 60);
+    };
+    tick();
+  });
+}
+
+function loadSdk() {
+  if (syncRT.sdkPromise) return syncRT.sdkPromise;
+  const cfg = firebaseConfig();
+  if (!cfg) return Promise.reject(new Error('Cloud sync is not configured.'));
+  syncRT.sdkPromise = Promise.all([
+    import(FB_SDK + 'firebase-app.js'),
+    import(FB_SDK + 'firebase-auth.js'),
+    import(FB_SDK + 'firebase-firestore.js')
+  ]).then(([appMod, authMod, fsMod]) => {
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.getFirestore(app);
+    authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(() => { /* private mode */ });
+    authMod.onAuthStateChanged(auth, (user) => {
+      if (user) {
+        if (sync.uid && sync.uid !== user.uid) {
+          /* A different shop: start the pull cursor over. */
+          sync.cursor = 0;
+          sync.pending = {};
+          syncRT.fetched = null;
+        }
+        sync.uid = user.uid;
+        sync.shopId = user.uid;
+        sync.email = user.email || '';
+        syncRT.user = user;
+        saveSync();
+        updateSyncUI();
+      } else {
+        syncRT.user = null;
+        updateSyncUI();
+      }
+    });
+    syncRT.sdk = { appMod, authMod, fsMod, app, auth, db };
+    return syncRT.sdk;
+  }).catch((err) => {
+    syncRT.sdkPromise = null;
+    throw err;
+  });
+  return syncRT.sdkPromise;
+}
+
+function ensureBackend() {
+  if (syncRT.backend) return Promise.resolve(syncRT.backend);
+  return loadSdk().then(async (sdk) => {
+    if (!syncRT.user) await waitForUser(4000);
+    if (!syncRT.user) throw new Error('Sign in to sync.');
+    if (!sync.shopId) sync.shopId = syncRT.user.uid;
+    const { fsMod, db } = sdk;
+    syncRT.backend = {
+      push(docs) {
+        const batch = fsMod.writeBatch(db);
+        docs.forEach((d) => {
+          const ref = fsMod.doc(db, 'shops', sync.shopId, d.coll, d.id);
+          batch.set(ref, Object.assign({}, d.data, {
+            deviceId: sync.deviceId,
+            serverUpdatedAt: fsMod.serverTimestamp()
+          }));
+        });
+        return batch.commit();
+      },
+      async pullAll(coll, sinceMs, onDoc) {
+        const colRef = fsMod.collection(db, 'shops', sync.shopId, coll);
+        const base = [
+          fsMod.where('serverUpdatedAt', '>', fsMod.Timestamp.fromMillis(sinceMs)),
+          fsMod.orderBy('serverUpdatedAt')
+        ];
+        let last = null;
+        for (;;) {
+          const parts = last ? base.concat([fsMod.startAfter(last), fsMod.limit(SYNC_PAGE)])
+            : base.concat([fsMod.limit(SYNC_PAGE)]);
+          const snap = await fsMod.getDocs(fsMod.query(colRef, ...parts));
+          if (snap.empty) break;
+          snap.docs.forEach((d) => {
+            const data = d.data() || {};
+            const ts = data.serverUpdatedAt;
+            onDoc(Object.assign({}, data, {
+              id: d.id,
+              serverMs: ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0
+            }));
+          });
+          if (snap.size < SYNC_PAGE) break;
+          last = snap.docs[snap.docs.length - 1];
+        }
+      }
+    };
+    return syncRT.backend;
+  });
+}
+
+/* ---------------- push ---------------- */
+const SYNC_ERRORS = {
+  unavailable: 'No connection to Firebase. It will retry automatically.',
+  'deadline-exceeded': 'Firebase took too long to answer. Try again.',
+  'permission-denied': 'Firebase refused it. Check the Firestore rules.',
+  unauthenticated: 'Your session expired. Sign in again.',
+  'failed-precondition': 'Firestore needs an index for this query. Check the browser console.',
+  'resource-exhausted': 'Firebase quota reached. Try again later.',
+  'not-found': 'The Firestore database does not exist yet.',
+  'invalid-api-key': 'The Firebase config is wrong. Paste it again.'
+};
+
+function syncErrText(err) {
+  if (!err) return 'Unknown error';
+  const code = String(err.code || '').replace(/^auth\//, '').replace(/^firestore\//, '');
+  if (code && SYNC_ERRORS[code]) return SYNC_ERRORS[code];
+  if (code) return code.replace(/-/g, ' ');
+  return String(err.message || err);
+}
+
+function isPermanent(err) {
+  const code = String((err && err.code) || '');
+  return /permission-denied|unauthenticated|invalid-api-key|api-key-not-valid|operation-not-allowed|user-disabled/.test(code);
+}
+
+function schedulePush(delay) {
+  if (!syncConfigured()) return;
+  if (syncRT.timer) clearTimeout(syncRT.timer);
+  syncRT.timer = setTimeout(() => {
+    syncRT.timer = 0;
+    if (!syncConnected() || !pendingCount() || syncRT.pushing) return;
+    if (navigator.onLine === false) return;
+    pushPending({ quiet: true });
+  }, delay == null ? SYNC_DEBOUNCE : delay);
+}
+
+function scheduleRetry() {
+  if (syncRT.retry >= 5) return;
+  syncRT.retry++;
+  const wait = Math.min(SYNC_RETRY_MAX, 5000 * Math.pow(2, syncRT.retry - 1));
+  setTimeout(() => {
+    if (syncConnected() && pendingCount() && navigator.onLine !== false) pushPending({ quiet: true });
+  }, wait);
+}
+
+function setStatus(status, err) {
+  syncRT.status = status;
+  syncRT.error = err ? syncErrText(err) : '';
+  updateSyncUI();
+}
+
+async function pushPending(opts) {
+  const quiet = opts && opts.quiet;
+  if (syncRT.pushing) return { ok: false, busy: true };
+  if (!syncConnected()) {
+    if (!quiet) toast('Sign in to sync first.', 'err');
+    return { ok: false, error: 'not-connected' };
+  }
+  const keys = Object.keys(sync.pending);
+  if (!keys.length) {
+    if (!quiet) toast('Everything is already synced.', 'info');
+    return { ok: true, pushed: 0 };
+  }
+  syncRT.pushing = true;
+  setStatus('busy');
+  let pushed = 0;
+  try {
+    const be = await ensureBackend();
+    for (let i = 0; i < keys.length; i += SYNC_BATCH) {
+      const slice = keys.slice(i, i + SYNC_BATCH);
+      const docs = [];
+      slice.forEach((key) => {
+        const cut = key.indexOf('/');
+        const coll = key.slice(0, cut);
+        const id = key.slice(cut + 1);
+        const data = payloadFor(coll, id);
+        if (!data) { delete sync.pending[key]; return; }
+        docs.push({ key, coll, id, data });
+      });
+      if (docs.length) await be.push(docs);
+      docs.forEach((d) => {
+        /* Keep it queued if the record changed again while we were writing. */
+        if (sync.pending[d.key] === currentStamp(d.coll, d.id)) delete sync.pending[d.key];
+      });
+      pushed += docs.length;
+      saveSync();
+      updateSyncUI();
+    }
+    sync.lastPush = Date.now();
+    syncRT.retry = 0;
+    saveSync();
+    setStatus('idle');
+    if (!quiet) toast('<b>' + pushed + ' record' + (pushed === 1 ? '' : 's') + ' synced.</b>', 'ok');
+    return { ok: true, pushed };
+  } catch (err) {
+    setStatus('error', err);
+    if (!isPermanent(err)) scheduleRetry();
+    if (!quiet) toast('Sync failed: ' + syncErrText(err), 'err');
+    return { ok: false, error: syncErrText(err) };
+  } finally {
+    syncRT.pushing = false;
+  }
+}
+
+/* ---------------- fetch ---------------- */
+async function fetchCloud(opts) {
+  const quiet = opts && opts.quiet;
+  if (syncRT.pulling) return { ok: false, busy: true };
+  if (!syncConnected()) {
+    if (!quiet) toast('Sign in to sync first.', 'err');
+    return { ok: false, error: 'not-connected' };
+  }
+  syncRT.pulling = true;
+  setStatus('busy');
+  const since = Math.max(0, num(sync.cursor) - SYNC_OVERLAP);
+  let cursor = num(sync.cursor);
+  let applied = 0;
+  const seen = new Set();
+  try {
+    const be = await ensureBackend();
+    for (const coll of SYNC_ALL) {
+      await be.pullAll(coll, since, (doc) => {
+        if (doc.serverMs && doc.serverMs > cursor) cursor = doc.serverMs;
+        if (mergeRemote(coll, doc)) {
+          applied++;
+          seen.add(coll + '/' + (doc.id || ''));
+        }
+      });
+    }
+    sync.cursor = cursor;
+    sync.lastPull = Date.now();
+    syncRT.fetched = seen;
+    syncSnapshot = snapshotState();   /* the merged state is the new baseline */
+    saveState();                      /* persists it; the diff above is empty */
+    saveSync();
+    setStatus('idle');
+    render();
+    if (pendingCount()) schedulePush(600);
+    if (!quiet) {
+      toast(applied ? '<b>' + applied + ' change' + (applied === 1 ? '' : 's') + ' pulled.</b>' : 'Already up to date.',
+        applied ? 'ok' : 'info');
+    }
+    return { ok: true, applied };
+  } catch (err) {
+    setStatus('error', err);
+    if (!quiet) toast('Fetch failed: ' + syncErrText(err), 'err');
+    return { ok: false, error: syncErrText(err) };
+  } finally {
+    syncRT.pulling = false;
+  }
+}
+
+/* ---------------- first connect ---------------- */
+function enqueueAllLocal() {
+  const fetched = syncRT.fetched || new Set();
+  const now = Date.now();
+  let n = 0;
+  SYNC_COLLS.forEach((coll) => {
+    (state[coll] || []).forEach((rec) => {
+      const key = coll + '/' + rec.id;
+      if (fetched.has(key)) return;
+      if (!num(rec.updatedAt)) rec.updatedAt = now;
+      if (!rec.deviceId) rec.deviceId = sync.deviceId;
+      sync.pending[key] = num(rec.updatedAt);
+      n++;
+    });
+  });
+  if (!fetched.has('meta/rates')) {
+    if (!num(sync.ratesAt)) sync.ratesAt = now;
+    sync.pending['meta/rates'] = num(sync.ratesAt);
+    n++;
+  }
+  syncRT.fetched = null;
+  saveSync();
+  return n;
+}
+
+async function afterSignIn() {
+  await waitForUser(4000);
+  if (!syncConnected()) return;
+  if (!num(sync.cursor)) {
+    /* First device to connect: merge the cloud in, then send what is local. */
+    const pulled = await fetchCloud({ quiet: true });
+    if (pulled && pulled.ok) enqueueAllLocal();
+  }
+  if (pendingCount()) await pushPending({ quiet: true });
+  syncRT.modalMode = 'status';
+  rebuildSyncModal();
+  updateSyncUI();
+  if (syncRT.status === 'error') toast('Signed in, but sync failed: ' + syncRT.error, 'err');
+  else toast('Cloud sync is on.', 'ok');
+}
+
+async function signOutSync() {
+  try {
+    const sdk = await loadSdk();
+    await sdk.authMod.signOut(sdk.auth);
+  } catch (e) { /* already out */ }
+  syncRT.user = null;
+  syncRT.backend = null;
+  saveSync();
+  syncRT.modalMode = 'signin';
+  rebuildSyncModal();
+  updateSyncUI();
+  toast('Signed out of cloud sync. Local data is untouched.', 'info');
+}
+
+function friendlyAuthError(err) {
+  const code = String((err && err.code) || '');
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(code)) return 'Wrong email or password.';
+  if (/too-many-requests/.test(code)) return 'Too many attempts. Wait a minute and try again.';
+  if (/network-request-failed/.test(code)) return 'No internet connection.';
+  if (/operation-not-allowed/.test(code)) return 'Email sign-in is not enabled in Firebase.';
+  return syncErrText(err);
+}
+
+/* ---------------- UI ---------------- */
+function syncWhen(ms) {
+  if (!ms) return 'Never';
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const day = isoOf(d);
+  if (day === todayISO()) return 'Today ' + time;
+  if (day === addDaysISO(-1)) return 'Yesterday ' + time;
+  return fmtDateShort(day) + ' ' + time;
+}
+
+function syncStatusInfo() {
+  const n = pendingCount();
+  if (!syncConfigured()) return { state: 'off', label: 'Set up', n: 0 };
+  if (!syncConnected()) {
+    if (navigator.onLine === false && sync.shopId) return { state: 'off', label: 'Offline', n };
+    return { state: 'off', label: 'Sign in', n };
+  }
+  if (syncRT.status === 'busy') return { state: 'busy', label: 'Syncing', n };
+  if (syncRT.status === 'error') return { state: 'error', label: 'Sync failed', n };
+  if (n) return { state: 'pending', label: 'Unsynced', n };
+  return { state: 'ok', label: 'Sync', n: 0 };
+}
+
+function renderSyncChip() {
+  const chip = $('#sync-chip');
+  if (!chip) return;
+  const info = syncStatusInfo();
+  chip.dataset.state = info.state;
+  const badge = chip.querySelector('.sc-badge');
+  if (badge) {
+    badge.textContent = info.n > 99 ? '99+' : String(info.n);
+    badge.hidden = !(info.n > 0);
+  }
+  const text = chip.querySelector('.sc-text');
+  if (text) text.textContent = info.label;
+  chip.title = 'Cloud sync · ' + (info.state === 'ok' ? 'up to date' : info.label) +
+    (info.n ? ' · ' + info.n + ' waiting' : '');
+  chip.setAttribute('aria-label', chip.title);
+}
+
+function updateSyncUI() {
+  renderSyncChip();
+  const foot = $('#sync-foot');
+  if (foot) foot.innerHTML = syncModalFooter();
+  if (syncRT.modalMode === 'status') {
+    const body = $('#sync-body');
+    if (body) body.innerHTML = syncStatusBody();
+  }
+}
+
+function rebuildSyncModal() {
+  const body = $('#sync-body');
+  if (body) body.innerHTML = syncModalBody();
+  const foot = $('#sync-foot');
+  if (foot) foot.innerHTML = syncModalFooter();
+}
+
+function syncModalBody() {
+  if (!syncConfigured()) return syncSetupBody();
+  if (!syncConnected()) return syncSigninBody();
+  return syncStatusBody();
+}
+
+function syncSetupBody() {
+  return '<div class="sync-note" style="margin-top:0">Cloud sync is not set up yet. Paste the <b>firebaseConfig</b> object from Firebase (Project settings → Your apps → Web).</div>' +
+    '<label class="flabel" for="sync-config">Firebase config</label>' +
+    '<textarea class="inp sync-config" id="sync-config" rows="7" spellcheck="false" placeholder="{&#10;  &quot;apiKey&quot;: &quot;...&quot;,&#10;  &quot;projectId&quot;: &quot;...&quot;&#10;}"></textarea>' +
+    '<div class="sync-note">This is a public identifier, not a password. Firestore rules keep the records private to your account.</div>';
+}
+
+function syncSigninBody() {
+  return '<div class="sync-hero"><div class="sync-orb" data-state="off">' + icon('cloud') + '</div>' +
+    '<div><b>Not connected</b><span>Sign in with the account you added in Firebase.</span></div></div>' +
+    '<form id="sync-form" autocomplete="on" class="sync-form">' +
+    '<div class="field"><label class="flabel" for="sync-email">Email</label>' +
+    '<input class="inp" id="sync-email" name="email" type="email" autocomplete="username" required></div>' +
+    '<div class="field"><label class="flabel" for="sync-password">Password</label>' +
+    '<input class="inp" id="sync-password" name="password" type="password" autocomplete="current-password" required></div>' +
+    '<div class="sync-err" id="sync-err" hidden></div>' +
+    '</form>' +
+    '<div class="sync-note">There is no sign-up here. Create the account in Firebase console → Authentication → Users.</div>';
+}
+
+function syncStatusBody() {
+  const info = syncStatusInfo();
+  const n = pendingCount();
+  return '<div class="sync-hero"><div class="sync-orb" data-state="' + info.state + '">' + icon('cloud') + '</div>' +
+    '<div><b>' + (syncRT.status === 'error' ? 'Sync needs attention' : 'Connected') + '</b>' +
+    '<span>' + esc(sync.email || '') + '</span></div></div>' +
+    (syncRT.status === 'error' ? '<div class="sync-err">' + esc(syncRT.error) + '</div>' : '') +
+    '<div class="sync-count" data-zero="' + (n ? '0' : '1') + '">' +
+    '<b>' + n + '</b><span>' + (n === 1 ? 'record waiting to upload' : 'records waiting to upload') + '</span></div>' +
+    '<div class="data-stats">' +
+    '<div class="ds"><span>Last push</span><b>' + syncWhen(sync.lastPush) + '</b></div>' +
+    '<div class="ds"><span>Last fetch</span><b>' + syncWhen(sync.lastPull) + '</b></div>' +
+    '</div>' +
+    '<div class="sync-note">Every change uploads automatically. On another device, press <b>Fetch</b> to pull what is new there.</div>';
+}
+
+function syncModalFooter() {
+  if (!syncConfigured()) {
+    return '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
+      '<button type="button" class="btn primary" data-action="sync-save-config">Save config</button>';
+  }
+  if (!syncConnected()) {
+    return '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
+      '<button type="submit" form="sync-form" class="btn primary">' + icon('lock') + ' Sign in</button>';
+  }
+  const busy = syncRT.status === 'busy';
+  return '<button type="button" class="btn ghost left" data-action="sync-signout">Sign out</button>' +
+    '<button type="button" class="btn ghost" data-action="sync-fetch"' + (busy ? ' disabled' : '') + '>' + icon('download') + ' Fetch</button>' +
+    '<button type="button" class="btn primary" data-action="sync-now"' + (busy ? ' disabled' : '') + '>' + icon('refresh') + ' Sync now</button>';
+}
+
+function openSyncModal() {
+  syncRT.modalMode = !syncConfigured() ? 'setup' : (syncConnected() ? 'status' : 'signin');
+  openModal(modalShell({
+    title: 'Cloud sync',
+    sub: 'Firebase · same data on every device',
+    cls: 'narrow sync-modal',
+    body: '<div id="sync-body">' + syncModalBody() + '</div>',
+    footer: '<div id="sync-foot" style="display:contents">' + syncModalFooter() + '</div>'
+  }));
+  updateSyncUI();
+}
+
+function parseConfig(text) {
+  let raw = String(text || '').trim();
+  if (!raw) return null;
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(raw.slice(start, end + 1)); } catch (e) { return null; }
+}
+
+function saveConfigFlow() {
+  const ta = $('#sync-config');
+  const cfg = parseConfig(ta && ta.value);
+  if (!cfg || !cfg.apiKey || !cfg.projectId) {
+    toast('That does not look like a Firebase config.', 'err');
+    return;
+  }
+  if (!storeConfig(cfg)) {
+    toast('Could not save the config on this device.', 'err');
+    return;
+  }
+  syncRT.sdk = null;
+  syncRT.sdkPromise = null;
+  syncRT.backend = null;
+  syncRT.modalMode = 'signin';
+  rebuildSyncModal();
+  updateSyncUI();
+  toast('Firebase config saved. Sign in to connect.', 'ok');
+}
+
+function signOutFlow() {
+  openConfirm({
+    title: 'Sign out of cloud sync?',
+    body: 'Your data stays on this device. Changes stop uploading until you sign in again.',
+    cta: 'Sign out',
+    onConfirm: signOutSync
+  });
+}
+
+async function submitSyncForm(form) {
+  const email = String((form.querySelector('#sync-email') || {}).value || '').trim();
+  const password = String((form.querySelector('#sync-password') || {}).value || '');
+  const box = $('#sync-err');
+  const fail = (msg) => {
+    if (box) { box.textContent = msg; box.hidden = false; }
+    else toast(msg, 'err');
+  };
+  if (!email || !password) { fail('Enter your email and password.'); return; }
+  if (box) { box.hidden = true; box.textContent = ''; }
+  let sdk = null;
+  try { sdk = await loadSdk(); }
+  catch (e) { fail(syncErrText(e)); return; }
+  syncRT.status = 'busy';
+  renderSyncChip();
+  const foot = $('#sync-foot');
+  if (foot) foot.innerHTML = syncModalFooter();
+  try {
+    await sdk.authMod.signInWithEmailAndPassword(sdk.auth, email, password);
+    syncRT.status = 'idle';
+    syncRT.error = '';
+    syncRT.retry = 0;
+    await waitForUser(4000);
+    syncRT.modalMode = 'status';
+    rebuildSyncModal();
+    updateSyncUI();
+    toast('Signed in. Syncing…', 'ok');
+    afterSignIn();
+  } catch (e) {
+    syncRT.status = 'idle';
+    renderSyncChip();
+    const f = $('#sync-foot');
+    if (f) f.innerHTML = syncModalFooter();
+    fail(friendlyAuthError(e));
+  }
+}
+
+/* ---------------- boot ---------------- */
+function initSync() {
+  renderSyncChip();
+  if (syncConfigured()) {
+    loadSdk().then(() => {
+      updateSyncUI();
+      if (syncConnected() && pendingCount()) schedulePush(1500);
+    }).catch(() => { /* offline or blocked — retry when the user opens the modal */ });
+  }
+  window.addEventListener('online', () => {
+    updateSyncUI();
+    if (syncConnected() && pendingCount()) schedulePush(500);
+  });
+  window.addEventListener('offline', updateSyncUI);
+}
+
+/* Test seam: lets the engine run against an in-memory backend. */
+window.AqilSync = {
+  state: () => sync,
+  status: syncStatusInfo,
+  pending: pendingCount,
+  push: pushPending,
+  fetch: fetchCloud,
+  merge: mergeRemote,
+  afterSave: syncAfterSave,
+  config: firebaseConfig,
+  setBackend: (b) => { syncRT.backend = b; },
+  setUser: (u) => { syncRT.user = u; if (u) { sync.shopId = u.uid; sync.uid = u.uid; sync.email = u.email || ''; } },
+  resetCursor: () => { sync.cursor = 0; },
+  reload: () => { sync = loadSync(); }
+};
 
 
 /* ---------------- theme ---------------- */
@@ -3868,6 +4847,11 @@ document.addEventListener('click', (e) => {
     case 'toggle-theme': toggleTheme(); break;
     case 'set-theme': applyTheme(el.dataset.theme || 'dark'); break;
     case 'open-data': openDataModal(); break;
+    case 'open-sync': openSyncModal(); break;
+    case 'sync-now': pushPending(); break;
+    case 'sync-fetch': fetchCloud(); break;
+    case 'sync-signout': signOutFlow(); break;
+    case 'sync-save-config': saveConfigFlow(); break;
     case 'check-update': checkForUpdates({}); break;
     case 'update-available': showUpdateSheet(); break;
     case 'reload-app': reloadApp(); break;
@@ -3899,6 +4883,7 @@ document.addEventListener('submit', (e) => {
   if (form.id === 'sell-form') { e.preventDefault(); submitSellForm(form); return; }
   if (form.id === 'account-form') { e.preventDefault(); submitAccountForm(form); return; }
   if (form.id === 'entry-form') { e.preventDefault(); submitEntryForm(form); return; }
+  if (form.id === 'sync-form') { e.preventDefault(); submitSyncForm(form); return; }
   if (form.dataset.rateForm) { e.preventDefault(); submitRateForm(form); }
 });
 
@@ -3966,6 +4951,7 @@ try {
 } catch (e) { /* noop */ }
 render();
 initUpdates();
+initSync();
 window.__AQIL_APP_READY__ = true;
 try {
   const shell = nativeShell();

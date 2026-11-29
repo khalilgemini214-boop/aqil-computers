@@ -1,7 +1,7 @@
 {
   "repo": "khalilgemini214-boop/aqil-computers",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "shell": "1.1.0",
-  "released": "2026-11-27",
-  "notes": "- Updates are detected automatically on every push, no version bump needed\n- Clear download buttons when a new APK is required\n- Deploys to both GitHub Pages and Cloudflare"
+  "released": "2026-11-29",
+  "notes": "- Cloud sync: changes upload to Firebase automatically\n- Fetch button pulls the latest records on another device\n- Unsynced count on the sync button\n- Deletes travel between devices\n- An account with transactions can no longer be deleted"
 }

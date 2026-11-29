@@ -7,7 +7,73 @@ One self-contained HTML file, plus an Android app built with Capacitor.
 - **Standalone file:** [`aqil-computers.html`](aqil-computers.html) — open it in any browser, fully offline
 - **Android APK:** https://github.com/khalilgemini214-boop/aqil-computers/releases/latest/download/aqil-computers.apk
 
-All data is stored on the device (`localStorage`). Nothing is uploaded.
+All data is stored on the device (`localStorage`). Cloud sync is optional and off until you connect it.
+
+## Cloud sync (optional)
+
+Tap the **cloud button in the header** to set it up. Once connected:
+
+- **Every add / edit / delete uploads automatically** (about a second after the change).
+- **The number on the cloud button** is how many records are still waiting to upload. It is `0`/hidden when everything is in.
+- **Fetch** (in the cloud panel) pulls everything that changed on other devices since this device's last fetch. Nothing is pulled automatically, so a device never overwrites what you are doing.
+- **Deletes travel too.** A deleted record becomes a tombstone in Firestore instead of disappearing, so a device that was offline still learns about the delete.
+
+The app keeps working offline. Changes queue up and upload when the connection comes back; the badge shows how many are waiting.
+
+### Firebase setup (once)
+
+1. Create a project at https://console.firebase.google.com (skip Analytics).
+2. **Firestore Database** → Create database → production mode → pick a region (e.g. `asia-south1`). The region is permanent.
+3. **Authentication** → Sign-in method → **Email/Password** → Enable.
+4. **Authentication** → Users → **Add user** (email + password). There is no sign-up screen in the app — accounts are created here.
+5. **Project settings** → Your apps → Web (`</>`) → copy the `firebaseConfig` object.
+6. Paste it into the app: cloud button → **Setup** → paste → **Save config**. It is stored on that device, so repeat on each device (or bake it into `FIREBASE_CONFIG` in `aqil-computers.html`).
+7. **Firestore → Rules** → paste this and publish:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /shops/{shopId}/{collection}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == shopId;
+    }
+  }
+}
+```
+
+The config object is a public identifier, not a password. These rules are what keep the data private: only the signed-in account can read or write its own shop.
+
+### What is stored
+
+```
+shops/{uid}/items/{id}
+shops/{uid}/sales/{id}
+shops/{uid}/accounts/{id}
+shops/{uid}/ledger/{id}
+shops/{uid}/rateHistory/{id}
+shops/{uid}/meta/rates
+```
+
+Each document carries:
+
+| Field | Meaning |
+| --- | --- |
+| `updatedAt` | Client milliseconds when the record changed. Used to decide the winner when two devices edit the same record. |
+| `serverUpdatedAt` | Firestore server time. Used only as the fetch cursor. |
+| `deleted` | `true` on a tombstone. |
+| `deviceId` | Which device wrote it; breaks exact timestamp ties. |
+
+**Fetch cursor:** the last `serverUpdatedAt` seen, minus a five minute overlap. The overlap means a record written by another device *while* a fetch is running can never slip past the cursor. Re-applying a few recent documents is free and harmless.
+
+**Conflicts:** last write wins per record, compared by `updatedAt`, ties broken by `deviceId`. A device that loses the comparison re-pushes its own copy, so both sides converge. Two devices editing the same record while offline means the later edit survives.
+
+### Notes
+
+- Sync is **not** a backup. Keep using **Backup & data → Export backup**.
+- The cloud copy belongs to one Firebase account. If you sign in with a different account, that is a different shop and the device starts a fresh pull.
+- Free tier: 20k writes and 50k reads per day. A busy day of a few hundred changes uses a small fraction of that.
+- `file://` may not support sign-in; the GitHub Pages, Cloudflare and APK versions do.
+
 
 ## How updates work
 
