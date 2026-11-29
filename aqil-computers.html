@@ -1133,6 +1133,17 @@ body.on-ledger .tabbar{display:none}
 .sync-chip[data-state="error"] .sc-badge{background:var(--gold);color:#2a1d02}
 .sync-chip[data-state="error"]{background:rgba(255,125,141,.055)}
 
+/* sign-in gate: this modal has no way out until the shop signs in */
+.sync-gate .modal-head{padding-right:18px}
+.sync-gate .sync-hero{padding:13px}
+.sync-escape{margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.sync-escape[hidden]{display:none}
+.link-btn{
+  background:none;border:0;padding:0;font:inherit;font-size:inherit;
+  color:var(--mint);text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+}
+.link-btn:hover{color:var(--mint-2)}
+
 /* ============================================================
    LIGHT THEME — "daylight workshop"
    Applies only when <html data-theme="light">.
@@ -1567,6 +1578,8 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .sync-orb[data-state="busy"]{background:rgba(37,99,235,.1)}
 [data-theme="light"] .sync-err{background:rgba(217,45,74,.06)}
 [data-theme="light"] .sync-count{background:rgba(20,52,84,.03)}
+[data-theme="light"] .link-btn{color:var(--mint)}
+[data-theme="light"] .link-btn:hover{color:var(--mint-2)}
 
 </style>
 </head>
@@ -1714,7 +1727,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -2873,12 +2886,17 @@ function closeModal(target) {
   let idx = modalStack.length - 1;
   if (target) idx = modalStack.findIndex((s) => s.ov === target);
   if (idx < 0) return;
+  /* A locked modal (the sign-in gate) can only be dismissed by signing in. */
+  if (modalStack[idx].ov.dataset.lock === '1') return;
   const [entry] = modalStack.splice(idx, 1);
   if (entry) entry.ov.remove();
   if (!modalStack.length) document.body.style.overflow = '';
 }
 function closeAllModals() {
-  while (modalStack.length) closeModal();
+  for (let i = modalStack.length - 1; i >= 0; i--) {
+    if (modalStack[i].ov.dataset.lock === '1') continue;
+    closeModal(modalStack[i].ov);
+  }
 }
 function openConfirm(opts) {
   openModal(modalShell({
@@ -3904,7 +3922,11 @@ const syncRT = {
   timer: 0,
   retry: 0,
   fetched: null,
-  modalMode: ''
+  modalMode: '',
+  locked: false,       /* sign-in gate: the modal cannot be dismissed */
+  gateEl: null,
+  gateDone: false,
+  authReady: false     /* the SDK has reported its first auth state */
 };
 
 /* ---------------- config ---------------- */
@@ -4118,6 +4140,20 @@ function waitForUser(ms) {
   });
 }
 
+/* Resolves as soon as the SDK has made up its mind — signed in or signed out —
+   instead of waiting out the timeout. */
+function waitForAuth(ms) {
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    const tick = () => {
+      if (syncRT.user || syncRT.authReady) return resolve(syncRT.user);
+      if (Date.now() - t0 > (ms || 8000)) return resolve(null);
+      setTimeout(tick, 60);
+    };
+    tick();
+  });
+}
+
 function loadSdk() {
   if (syncRT.sdkPromise) return syncRT.sdkPromise;
   const cfg = firebaseConfig();
@@ -4143,10 +4179,17 @@ function loadSdk() {
         sync.shopId = user.uid;
         sync.email = user.email || '';
         syncRT.user = user;
+        syncRT.authReady = true;
         saveSync();
+        if (syncRT.locked) {
+          unlockSyncGate();
+          syncRT.modalMode = 'status';
+          rebuildSyncModal();
+        }
         updateSyncUI();
       } else {
         syncRT.user = null;
+        syncRT.authReady = true;
         updateSyncUI();
       }
     });
@@ -4423,6 +4466,13 @@ function friendlyAuthError(err) {
   return syncErrText(err);
 }
 
+/* The user typed something wrong — retrying is up to them. Anything else means
+   the app itself cannot reach sign-in. */
+function isAuthRejection(err) {
+  const code = String((err && err.code) || '');
+  return /invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|too-many-requests|user-disabled/.test(code);
+}
+
 /* ---------------- UI ---------------- */
 function syncWhen(ms) {
   if (!ms) return 'Never';
@@ -4485,8 +4535,10 @@ function syncModalBody() {
 }
 
 function syncSigninBody() {
+  const locked = !!syncRT.locked;
   return '<div class="sync-hero"><div class="sync-orb" data-state="off">' + icon('cloud') + '</div>' +
-    '<div><b>Not connected</b><span>Sign in with the account you added in Firebase.</span></div></div>' +
+    '<div><b>' + (locked ? 'Sign in to continue' : 'Not connected') + '</b>' +
+    '<span>' + (locked ? 'Use the email and password of your shop account.' : 'Sign in with the account you added in Firebase.') + '</span></div></div>' +
     '<form id="sync-form" autocomplete="on" class="sync-form">' +
     '<div class="field"><label class="flabel" for="sync-email">Email</label>' +
     '<input class="inp" id="sync-email" name="email" type="email" autocomplete="username" required></div>' +
@@ -4494,7 +4546,14 @@ function syncSigninBody() {
     '<input class="inp" id="sync-password" name="password" type="password" autocomplete="current-password" required></div>' +
     '<div class="sync-err" id="sync-err" hidden></div>' +
     '</form>' +
-    '<div class="sync-note">There is no sign-up here. Create the account in Firebase console → Authentication → Users.</div>';
+    '<div class="sync-note">' +
+    (locked
+      ? 'Your records stay saved on this device. Signing in connects them to your shop so every phone shows the same data.'
+      : 'There is no sign-up here. Create the account in Firebase console → Authentication → Users.') +
+    '</div>' +
+    (locked ? '<div class="sync-note sync-escape" id="sync-escape" hidden>' +
+      'Cloud sign-in is not working on this device. ' +
+      '<button type="button" class="link-btn" data-action="sync-escape">Continue without cloud</button></div>' : '');
 }
 
 function syncStatusBody() {
@@ -4515,6 +4574,9 @@ function syncStatusBody() {
 
 function syncModalFooter() {
   if (!syncConnected()) {
+    if (syncRT.locked) {
+      return '<button type="submit" form="sync-form" class="btn primary" style="width:100%">' + icon('lock') + ' Sign in</button>';
+    }
     return '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
       '<button type="submit" form="sync-form" class="btn primary">' + icon('lock') + ' Sign in</button>';
   }
@@ -4524,16 +4586,43 @@ function syncModalFooter() {
     '<button type="button" class="btn primary" data-action="sync-now"' + (busy ? ' disabled' : '') + '>' + icon('refresh') + ' Sync now</button>';
 }
 
-function openSyncModal() {
+function openSyncModal(opts) {
+  const locked = !!(opts && opts.locked);
+  syncRT.locked = locked;
   syncRT.modalMode = syncConnected() ? 'status' : 'signin';
-  openModal(modalShell({
-    title: 'Cloud sync',
-    sub: 'Firebase · same data on every device',
-    cls: 'narrow sync-modal',
+  const ov = openModal(modalShell({
+    title: locked ? 'Aqil Computers' : 'Cloud sync',
+    sub: locked ? 'Sign in to open your shop' : 'Firebase · same data on every device',
+    cls: 'narrow sync-modal' + (locked ? ' sync-gate' : ''),
     body: '<div id="sync-body">' + syncModalBody() + '</div>',
     footer: '<div id="sync-foot" style="display:contents">' + syncModalFooter() + '</div>'
   }));
+  if (locked) {
+    ov.dataset.lock = '1';
+    const x = ov.querySelector('.mh-close');
+    if (x) x.remove();
+    syncRT.gateEl = ov;
+  }
   updateSyncUI();
+}
+
+/* Sign-in succeeded: hand the modal back to the normal, dismissable one. */
+function unlockSyncGate() {
+  syncRT.locked = false;
+  const ov = syncRT.gateEl;
+  syncRT.gateEl = null;
+  if (!ov) return;
+  ov.dataset.lock = '0';
+  ov.classList.remove('sync-gate');
+  const head = ov.querySelector('.modal-head');
+  if (head && !head.querySelector('.mh-close')) {
+    head.insertAdjacentHTML('beforeend',
+      '<button type="button" class="icon-btn subtle mh-close" data-action="close-modal" aria-label="Close">' + icon('x') + '</button>');
+  }
+  const title = ov.querySelector('.mh-title');
+  if (title) title.textContent = 'Cloud sync';
+  const sub = ov.querySelector('.mh-sub');
+  if (sub) sub.textContent = 'Firebase · same data on every device';
 }
 
 function signOutFlow() {
@@ -4542,6 +4631,22 @@ function signOutFlow() {
     body: 'Your data stays on this device. Changes stop uploading until you sign in again.',
     cta: 'Sign out',
     onConfirm: signOutSync
+  });
+}
+
+/* Last resort when sign-in itself is broken (provider disabled, no network):
+   let the shop keep working on local data instead of being locked out. */
+function escapeSyncGate() {
+  openConfirm({
+    title: 'Continue without cloud?',
+    body: 'Your records stay on this device, but they will not reach your other phones until sign-in works.<br>' +
+      'Fix Firebase → Authentication → Sign-in method, then open the cloud button and sign in.',
+    cta: 'Continue offline',
+    onConfirm() {
+      unlockSyncGate();
+      closeAllModals();
+      toast('Cloud sign-in skipped. This device keeps its data locally.', 'info');
+    }
   });
 }
 
@@ -4568,6 +4673,7 @@ async function submitSyncForm(form) {
     syncRT.error = '';
     syncRT.retry = 0;
     await waitForUser(4000);
+    unlockSyncGate();
     syncRT.modalMode = 'status';
     rebuildSyncModal();
     updateSyncUI();
@@ -4579,25 +4685,43 @@ async function submitSyncForm(form) {
     const f = $('#sync-foot');
     if (f) f.innerHTML = syncModalFooter();
     fail(friendlyAuthError(e));
+    /* Wrong password is the user's problem to fix; anything else (provider off,
+       no network, bad config) would otherwise lock the shop out of its own data. */
+    if (syncRT.locked && !isAuthRejection(e)) {
+      const esc = $('#sync-escape');
+      if (esc) esc.hidden = false;
+    }
   }
 }
 
 /* ---------------- boot ---------------- */
+async function gateOnBoot() {
+  if (!syncConfigured() || syncRT.gateDone) return;
+  syncRT.gateDone = true;
+  if (sync.uid) {
+    /* Signed in before: confirm the stored session still works. */
+    try {
+      await loadSdk();
+    } catch (e) {
+      return;   /* offline and the SDK is not cached — never lock the shop out */
+    }
+    const user = await waitForAuth(8000);
+    if (user) {
+      if (pendingCount()) schedulePush(1500);
+      return;
+    }
+  }
+  openSyncModal({ locked: true });
+}
+
 function initSync() {
   renderSyncChip();
-  /* Only a device that has signed in before loads the SDK at start, so a fresh
-     install still makes no network requests until the user taps the chip. */
-  if (sync.uid) {
-    loadSdk().then(() => {
-      updateSyncUI();
-      if (syncConnected() && pendingCount()) schedulePush(1500);
-    }).catch(() => { /* offline or blocked — retry when the user opens the modal */ });
-  }
   window.addEventListener('online', () => {
     updateSyncUI();
     if (syncConnected() && pendingCount()) schedulePush(500);
   });
   window.addEventListener('offline', updateSyncUI);
+  gateOnBoot();
 }
 
 /* Test seam: lets the engine run against an in-memory backend. */
@@ -4800,6 +4924,7 @@ document.addEventListener('click', (e) => {
     case 'sync-now': pushPending(); break;
     case 'sync-fetch': fetchCloud(); break;
     case 'sync-signout': signOutFlow(); break;
+    case 'sync-escape': escapeSyncGate(); break;
     case 'check-update': checkForUpdates({}); break;
     case 'update-available': showUpdateSheet(); break;
     case 'reload-app': reloadApp(); break;

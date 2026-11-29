@@ -9,7 +9,26 @@ One self-contained HTML file, plus an Android app built with Capacitor.
 
 All data is stored on the device (`localStorage`). Cloud sync is optional and off until you connect it.
 
-## Cloud sync (optional)
+## Signing in
+
+The app **asks for the shop account every time it starts** unless a device is
+already signed in. That modal has no close button and cannot be dismissed with
+Escape, the backdrop or a back-navigation — only a successful sign-in clears it.
+
+- The stored session is checked first. A device that signed in before opens
+  straight to the dashboard.
+- If the session is gone (or the device never signed in), the sign-in modal
+  appears on top of the app.
+- **It never locks you out of your own data.** If the session cannot be checked
+  at all — no connection and the Firebase SDK is not cached, or the project is
+  misconfigured — the app opens normally instead. After a failed sign-in that is
+  not a wrong password (provider disabled, no network, bad config), the modal
+  offers **Continue without cloud** so the shop keeps working offline.
+
+Records created while signed out are kept locally and upload on the next
+successful sign-in.
+
+## Cloud sync
 
 Tap the **cloud button in the header** and sign in. The Firebase project is already
 built into the app, so a device only needs the email and password of an account
