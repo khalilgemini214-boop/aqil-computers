@@ -1,4 +1,4 @@
-/* Aqil Computers service worker.
+/* Asad Aqil Computers service worker.
    Navigation is network-first so a restart online always loads the newest
    build; everything else is cache-first so the app still opens offline. */
 const VERSION = '__VERSION__';

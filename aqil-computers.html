@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aqil Computers">
-<meta name="description" content="Aqil Computers — offline inventory, costing and customer ledger.">
+<meta name="apple-mobile-web-app-title" content="Asad Aqil Computers">
+<meta name="description" content="Asad Aqil Computers — offline inventory, costing and customer ledger.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Aqil Computers — Inventory OS</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23b6fbf0'/%3E%3Cstop offset='1' stop-color='%2325bfae'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='25' font-weight='700' text-anchor='middle' fill='%2304201b'%3EAQ%3C/text%3E%3C/svg%3E">
+<title>Asad Aqil Computers — Inventory OS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23b6fbf0'/%3E%3Cstop offset='1' stop-color='%2325bfae'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='25' font-weight='700' text-anchor='middle' fill='%2304201b'%3EAA%3C/text%3E%3C/svg%3E">
 <script>
   (function () {
     try {
@@ -27,7 +27,7 @@
   })();
 </script>
 <style>
-/* ============ Aqil Computers — Inventory OS ============ */
+/* ============ Asad Aqil Computers — Inventory OS ============ */
 :root{
   color-scheme: dark;
   --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
@@ -458,7 +458,7 @@ h1 .thin{color:var(--muted);font-weight:450}
 .list-head{display:grid;grid-template-columns:minmax(0,1fr) 160px 62px;gap:10px;padding:8px 13px;border-bottom:1px solid var(--line);background:rgba(148,180,215,.025)}
 .list-head span{font-family:var(--mono);font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
 .list-head span:nth-child(2),.list-head span:nth-child(3){text-align:right}
-.sale-row{display:grid;grid-template-columns:minmax(0,1fr) 160px 62px;gap:10px;align-items:center;padding:9px 13px;border-top:1px solid var(--line);transition:background .15s}
+.sale-row{display:grid;grid-template-columns:minmax(0,1fr) 160px 118px;gap:10px;align-items:center;padding:9px 13px;border-top:1px solid var(--line);transition:background .15s}
 .sale-row:first-child{border-top:0}
 .sale-row:hover{background:rgba(148,180,215,.025)}
 .sale-main{min-width:0}
@@ -848,7 +848,7 @@ select.inp option{background:#0d1622;color:var(--txt)}
   .ledger-balance{margin-left:0;text-align:left;width:100%;padding-top:12px;border-top:1px solid var(--line)}
   .ledger-actions{margin-left:auto}
   .list-head{display:none}
-  .sale-row{grid-template-columns:minmax(0,1fr) auto 54px;gap:8px;padding:9px 12px}
+  .sale-row{grid-template-columns:minmax(0,1fr) auto 106px;gap:8px;padding:9px 12px}
   .sale-actions{justify-content:center;align-self:center;opacity:1;gap:1px}
   .sale-actions .icon-btn{width:24px;height:24px}
   .sale-amt{font-size:10.5px}
@@ -1143,6 +1143,17 @@ body.on-ledger .tabbar{display:none}
   color:var(--mint);text-decoration:underline;text-underline-offset:2px;cursor:pointer;
 }
 .link-btn:hover{color:var(--mint-2)}
+
+/* ---------- stock-out extras: adjustment + bill ---------- */
+.adj-badge{margin-left:7px;font-size:8px;padding:1px 6px;text-transform:uppercase;letter-spacing:.05em;vertical-align:1px}
+.adj-badge::before{display:none}
+.sale-sub .adj-reason{color:var(--dim);font-style:italic;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.sale-row.is-adj .sale-title{color:var(--muted)}
+.sale-amt.muted{color:var(--dim);font-weight:500}
+.bill-modal{max-width:720px}
+.bill-preview{padding:6px;border-radius:12px;background:#0b1220;border:1px solid var(--line);max-height:62dvh;overflow:auto}
+.bill-canvas{display:block;width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+@media(max-width:640px){.bill-preview{max-height:56dvh}}
 
 /* ============================================================
    LIGHT THEME — "daylight workshop"
@@ -1580,6 +1591,8 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .sync-count{background:rgba(20,52,84,.03)}
 [data-theme="light"] .link-btn{color:var(--mint)}
 [data-theme="light"] .link-btn:hover{color:var(--mint-2)}
+[data-theme="light"] .bill-preview{background:#e8eef6;border-color:#cfdae8}
+[data-theme="light"] .bill-canvas{box-shadow:0 6px 20px rgba(15,35,60,.14)}
 
 </style>
 </head>
@@ -1620,14 +1633,16 @@ body.on-ledger .tabbar{display:none}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.7A8.6 8.6 0 0 1 9.3 3.5a8.6 8.6 0 1 0 11.2 11.2Z"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h9.4a4.1 4.1 0 0 0 .5-8.2 6 6 0 0 0-11.6 1.3A3.7 3.7 0 0 0 7 18.5Z"/></symbol>
+  <symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-2.2-1.5-2.2 1.5-1.6-1.2-1.6 1.2L8.2 19.5 6 21V3Z"/><path d="M9.2 8.2h5.6M9.2 12h5.6M9.2 15.8h3.4"/></symbol>
+  <symbol id="i-adjust" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8 12h8"/></symbol>
 </svg>
 
 <div class="shell">
   <aside class="rail">
-    <a class="brand" href="#/dashboard" aria-label="Aqil Computers dashboard">
-      <div class="logo">AQ</div>
+    <a class="brand" href="#/dashboard" aria-label="Asad Aqil Computers dashboard">
+      <div class="logo">AA</div>
       <div>
-        <div class="brand-name">Aqil Computers</div>
+        <div class="brand-name">Asad Aqil Computers</div>
         <div class="brand-sub">Inventory OS</div>
       </div>
     </a>
@@ -1669,8 +1684,8 @@ body.on-ledger .tabbar{display:none}
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="path">aqil<span class="sep">/</span>inventory<span class="sep">/</span><b id="path-view">overview</b></div>
       <div class="tb-brand">
-        <div class="logo">AQ</div>
-        <span>Aqil Computers</span>
+        <div class="logo">AA</div>
+        <span>Asad Aqil Computers</span>
       </div>
       <div class="tb-right">
         <button class="sync-chip" id="sync-chip" type="button" data-action="open-sync" data-state="off" title="Cloud sync" aria-label="Cloud sync">
@@ -1719,7 +1734,7 @@ body.on-ledger .tabbar{display:none}
 
 <script>
 /* ============================================================
-   Aqil Computers — Inventory OS
+   Asad Aqil Computers — Inventory OS
    Single-file, offline-first inventory + customer ledger.
    ============================================================ */
 'use strict';
@@ -1727,7 +1742,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.3.0';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -1911,6 +1926,10 @@ function normalizeSale(x) {
     buyerType: x.buyerType === 'account' ? 'account' : 'walkin',
     accountId: x.accountId || null,
     accountName: x.accountName || '',
+    /* Walk-in name only: it labels the sale, it never creates an account. */
+    customer: String(x.customer || ''),
+    /* 'adjust' = stock written off at zero price (damage, return, correction). */
+    kind: x.kind === 'adjust' ? 'adjust' : 'sale',
     note: x.note || '',
     ts: num(x.ts) || Date.now(),
     updatedAt: recordStamp(x), deviceId: recordDevice(x)
@@ -2032,6 +2051,12 @@ function itemStats(item) {
     soldPct: item.units > 0 ? clamp((soldQty / item.units) * 100, 0, 100) : 0
   };
 }
+
+/* Stock written off rather than sold: no money in, the cost is the loss. */
+const isAdjustment = (s) => !!s && s.kind === 'adjust';
+const saleCustomerName = (s) => (s && s.buyerType === 'account'
+  ? (s.accountName || 'Account')
+  : (String((s && s.customer) || '').trim() || 'Walk-in customer'));
 
 const accountById = (id) => state.accounts.find((a) => a.id === id);
 function accountEntries(id) {
@@ -2378,7 +2403,7 @@ function viewStock() {
 function filteredSales() {
   const q = ui.salesQuery.trim().toLowerCase();
   let list = state.sales.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
-  if (q) list = list.filter((s) => (s.itemName + ' ' + (s.accountName || '') + ' ' + s.date + ' ' + (s.note || '') + ' ' + s.cur).toLowerCase().includes(q));
+  if (q) list = list.filter((s) => (s.itemName + ' ' + (s.accountName || '') + ' ' + (s.customer || '') + ' ' + s.date + ' ' + (s.note || '') + ' ' + s.cur).toLowerCase().includes(q));
   return list;
 }
 
@@ -2392,9 +2417,9 @@ function viewSales() {
     '<div class="card acc-sums sales-sums">' +
     '<div class="acc-sum revenue"><span>Revenue</span><b title="' + esc(money(revenue)) + '">' + money(revenue) + '</b></div>' +
     '<div class="acc-sum profit"><span>P&amp;L</span><b class="' + (pnl >= 0 ? 'up' : 'down') + '" title="' + esc(money(pnl)) + '">' + money(pnl) + '</b></div>' +
-    '<div class="acc-sum units"><span>Units sold</span><b>' + nf(units) + '</b></div>' +
+    '<div class="acc-sum units"><span>Units out</span><b>' + nf(units) + '</b></div>' +
     '</div>' +
-    '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, account, date…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div></div>' +
+    '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, customer, date…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div></div>' +
     (state.sales.length === 0
       ? emptyState({
         icon: 'cart', title: 'No stock out yet',
@@ -2408,18 +2433,27 @@ function viewSales() {
         : '<div class="card list-card sales-list"><div class="list-head"><span>Item / buyer</span><span>Revenue / P&amp;L</span><span></span></div>' +
         '<div id="sales-list">' + list.map((s) => {
           const st = state.items.find((i) => i.id === s.itemId);
+          const adj = isAdjustment(s);
           const margin = s.totalPKR > 0 ? (s.pnlPKR / s.totalPKR) * 100 : 0;
-          return '<div class="sale-row"><div class="sale-main">' +
-            '<div class="sale-title">' + esc(s.itemName || (st ? st.name : 'Deleted lot')) + '</div>' +
-            '<div class="sale-sub"><span>' + s.qty + ' × ' + money(s.unitPrice, s.cur) + '</span><span class="sep">·</span>' +
-            '<span class="buyer">' + (s.buyerType === 'account' ? esc(s.accountName || 'Account') : 'Walk-in') + '</span><span class="sep">·</span>' +
-            '<span>' + relDay(s.date) + '</span></div></div>' +
-            '<div class="sale-money"><div class="sale-amt">' + money(s.totalPKR) + (s.cur !== 'PKR' ? '<small>' + money(s.totalCur, s.cur) + '</small>' : '') + '</div>' +
-            '<div class="sale-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) +
-            '<small>' + (margin >= 0 ? '+' : '') + nf(margin, 1) + '% margin</small></div></div>' +
+          const buyer = adj ? 'Adjustment' : saleCustomerName(s);
+          return '<div class="sale-row' + (adj ? ' is-adj' : '') + '"><div class="sale-main">' +
+            '<div class="sale-title">' + esc(s.itemName || (st ? st.name : 'Deleted lot')) +
+            (adj ? '<span class="badge red flat adj-badge">Adjustment</span>' : '') + '</div>' +
+            '<div class="sale-sub"><span>' + s.qty + ' × ' + (adj ? 'written off' : money(s.unitPrice, s.cur)) + '</span><span class="sep">·</span>' +
+            '<span class="buyer">' + esc(buyer) + '</span>' +
+            (adj && s.note ? '<span class="sep">·</span><span class="adj-reason">' + esc(s.note) + '</span>' : '') +
+            '<span class="sep">·</span><span>' + relDay(s.date) + '</span></div></div>' +
+            '<div class="sale-money">' +
+            (adj
+              ? '<div class="sale-amt muted">No charge</div><div class="sale-pnl down">' + signedMoney(s.pnlPKR) + '<small>loss at cost</small></div>'
+              : '<div class="sale-amt">' + money(s.totalPKR) + (s.cur !== 'PKR' ? '<small>' + money(s.totalCur, s.cur) + '</small>' : '') + '</div>' +
+                '<div class="sale-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) +
+                '<small>' + (margin >= 0 ? '+' : '') + nf(margin, 1) + '% margin</small></div>') + '</div>' +
             '<div class="sale-actions">' +
-            '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit sale">' + icon('pencil') + '</button>' +
-            '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete sale">' + icon('trash') + '</button>' +
+            '<button class="icon-btn subtle" data-action="adjust-sale" data-id="' + s.id + '" aria-label="Adjust stock" title="Adjust stock">' + icon('adjust') + '</button>' +
+            '<button class="icon-btn subtle" data-action="bill-sale" data-id="' + s.id + '" aria-label="Bill" title="Bill">' + icon('bill') + '</button>' +
+            '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit sale" title="Edit">' + icon('pencil') + '</button>' +
+            '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete sale" title="Delete">' + icon('trash') + '</button>' +
             '</div></div>';
         }).join('') + '</div></div>') +
     '</div>';
@@ -3117,6 +3151,7 @@ function openSellModal(id, saleId) {
   const date = sale ? sale.date : todayISO();
   const price = sale ? sale.unitPrice : '';
   const note = sale ? (sale.note || '') : '';
+  const customer = sale ? (sale.customer || '') : '';
   const unitCost = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
   const editing = !!sale;
   const body = '<form id="sell-form" autocomplete="off" data-item-id="' + item.id + '" data-sale-id="' + (sale ? sale.id : '') + '">' +
@@ -3146,6 +3181,10 @@ function openSellModal(id, saleId) {
     '<label><input type="radio" name="buyer" value="walkin"' + (buyer === 'walkin' ? ' checked' : '') + '><span>Walk-in customer</span></label>' +
     '<label' + (accounts.length ? '' : ' style="opacity:.55"') + '><input type="radio" name="buyer" value="account"' + (buyer === 'account' ? ' checked' : '') + (accounts.length ? '' : ' disabled') + '><span>Customer account</span></label>' +
     '</div>' + (accounts.length ? '' : '<div class="field-aux">No accounts yet — add one in Accounts to sell on credit.</div>') + '</div>' +
+    '<div class="field full" id="cust-wrap"' + (buyer === 'account' ? ' hidden' : '') + '>' +
+    '<label class="flabel" for="s-customer">Customer name <span class="fhint">optional · walk-in</span></label>' +
+    '<input class="inp" id="s-customer" name="customer" type="text" maxlength="60" value="' + esc(customer) + '" placeholder="e.g. Bilal — no account needed">' +
+    '<div class="field-aux">Just a name on the sale and the bill. It does not create an account.</div></div>' +
     '<div class="field full" id="acct-wrap"' + (buyer === 'account' ? '' : ' hidden') + '><label class="flabel" for="s-account">Account</label>' +
     '<select class="inp" id="s-account" name="account">' + accounts.map((a) => '<option value="' + a.id + '"' + (sale && sale.accountId === a.id ? ' selected' : '') + '>' + esc(a.name) + (accountBalance(a.id) < -0.5 ? ' — ' + money(Math.abs(accountBalance(a.id))) + ' due' : '') + '</option>').join('') + '</select>' +
     '<div class="field-aux" id="s-acc-hint"></div></div>' +
@@ -3172,6 +3211,8 @@ function syncBuyerUI(form) {
   const buyer = (form.querySelector('input[name="buyer"]:checked') || {}).value || 'walkin';
   const wrap = form.querySelector('#acct-wrap');
   if (wrap) wrap.hidden = buyer !== 'account';
+  const cust = form.querySelector('#cust-wrap');
+  if (cust) cust.hidden = buyer === 'account';
   const sel = form.querySelector('#s-account');
   const hint = form.querySelector('#s-acc-hint');
   if (hint && sel) {
@@ -3241,6 +3282,9 @@ function submitSellForm(form) {
   const date = (form.querySelector('#s-date') || {}).value || todayISO();
   const buyerType = (form.querySelector('input[name="buyer"]:checked') || {}).value || 'walkin';
   const accountId = buyerType === 'account' ? (form.querySelector('#s-account') || {}).value : null;
+  const customer = buyerType === 'walkin'
+    ? ((form.querySelector('#s-customer') || {}).value || '').trim().slice(0, 60)
+    : '';
   const note = ((form.querySelector('#s-note') || {}).value || '').trim();
   if (!(qty >= 1)) return formError(form, 's-qty', 'Quantity must be at least 1.');
   if (qty > available) return formError(form, 's-qty', sale
@@ -3263,7 +3307,7 @@ function submitSellForm(form) {
     Object.assign(sale, {
       itemName: item.name, date, qty, cur, unitPrice: price, totalCur, totalPKR,
       costPKR, pnlPKR, buyerType, accountId: acc ? acc.id : null,
-      accountName: acc ? acc.name : '', note
+      accountName: acc ? acc.name : '', customer, note
     });
     const linked = state.ledger.filter((e) => e.refSaleId === sale.id);
     if (acc) {
@@ -3292,7 +3336,7 @@ function submitSellForm(form) {
     closeAllModals();
     render();
     toast('<b>Sale updated.</b> P&amp;L ' + (pnlPKR >= 0 ? '+ ' : '- ') + money(Math.abs(pnlPKR)) +
-      (acc ? ' · charged to ' + esc(acc.name) : ' · walk-in'), pnlPKR >= 0 ? 'ok' : 'info');
+      (acc ? ' · charged to ' + esc(acc.name) : ' · ' + esc(customer || 'walk-in')), pnlPKR >= 0 ? 'ok' : 'info');
     return;
   }
 
@@ -3303,7 +3347,7 @@ function submitSellForm(form) {
     id: uid('sl'), itemId: item.id, itemName: item.name, date, qty, cur,
     unitPrice: price, totalCur, totalPKR: saleTotalPKR, costPKR, pnlPKR: newPnl,
     buyerType, accountId: acc ? acc.id : null, accountName: acc ? acc.name : '',
-    note, ts: Date.now()
+    customer, kind: 'sale', note, ts: Date.now()
   };
   state.sales.push(created);
   if (acc) {
@@ -3317,7 +3361,7 @@ function submitSellForm(form) {
   closeAllModals();
   render();
   toast('<b>Sale saved.</b> P&amp;L ' + (newPnl >= 0 ? '+ ' : '- ') + money(Math.abs(newPnl)) +
-    (acc ? ' · charged to ' + esc(acc.name) : ' · walk-in'), newPnl >= 0 ? 'ok' : 'info');
+    (acc ? ' · charged to ' + esc(acc.name) : ' · ' + esc(customer || 'walk-in')), newPnl >= 0 ? 'ok' : 'info');
 }
 
 function openSalePicker() {
@@ -3336,6 +3380,397 @@ function openSalePicker() {
     title: 'Record a sale', sub: 'Choose the lot you are selling from.', body,
     footer: '<button type="button" class="btn ghost" data-action="close-modal">Close</button>'
   }));
+}
+
+/* ============================================================
+   STOCK ADJUSTMENT
+   Stock leaves the lot at zero price. The landed cost of those
+   units becomes a loss — no money in, no account charge.
+   ============================================================ */
+function openAdjustModal(itemId, saleId) {
+  const sale = saleId ? state.sales.find((s) => s.id === saleId) : null;
+  const item = state.items.find((i) => i.id === (sale ? sale.itemId : itemId));
+  if (!item) {
+    if (sale) toast('The lot for this adjustment no longer exists.', 'err');
+    return;
+  }
+  const st = itemStats(item);
+  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
+  const available = Math.max(0, num(item.units) - otherSold);
+  if (available < 1) { toast('There are no units left to adjust on this lot.', 'err'); return; }
+  const editing = !!sale;
+  const qty = sale ? sale.qty : 1;
+  const date = sale ? sale.date : todayISO();
+  const reason = sale ? (sale.note || '') : '';
+  const unitCost = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
+  const body = '<form id="adjust-form" autocomplete="off" data-item-id="' + item.id + '" data-sale-id="' + (sale ? sale.id : '') + '">' +
+    '<div class="sell-item"><div class="av">' + icon('adjust') + '</div>' +
+    '<div class="si-main"><div class="si-name">' + esc(item.name) + '</div>' +
+    '<div class="si-sub">Cost ' + money2(unitCost) + '/unit · ' + (editing ? 'written off ' + fmtDate(sale.date) : 'bought ' + fmtDate(item.date)) + '</div></div>' +
+    '<div class="si-stock">' + st.remaining + ' left<small>in stock</small></div></div>' +
+    '<div class="f-grid">' +
+    '<div class="field"><label class="flabel" for="adj-qty">Units to remove</label><div class="qty-row">' +
+    '<button type="button" class="qty-btn" data-action="qty-step" data-delta="-1" aria-label="Decrease quantity">−</button>' +
+    '<input class="inp" id="adj-qty" name="qty" type="number" min="1" max="' + available + '" step="1" inputmode="numeric" value="' + qty + '" data-autofocus>' +
+    '<button type="button" class="qty-btn" data-action="qty-step" data-delta="1" aria-label="Increase quantity">+</button></div>' +
+    '<div class="field-aux" id="adj-qty-hint">' + available + ' available to adjust</div></div>' +
+    '<div class="field"><label class="flabel" for="adj-date">Date</label><input class="inp" id="adj-date" name="date" type="date" value="' + date + '" max="' + todayISO() + '">' +
+    '<div class="field-aux">&nbsp;</div></div>' +
+    '<div class="field full"><label class="flabel" for="adj-reason">Label / reason</label>' +
+    '<input class="inp" id="adj-reason" name="reason" type="text" maxlength="120" value="' + esc(reason) + '" placeholder="e.g. Damaged in transit, returned, stock count fix" required>' +
+    '<div class="field-aux">Saved with the stock-out record so you know why the units left.</div></div>' +
+    '<div class="field full"><div class="pnl-panel" style="margin-top:0">' +
+    '<div class="pp-row"><span>Stock after this adjustment</span><b id="adj-after">0 units</b></div>' +
+    '<div class="pp-row"><span>Price charged</span><b>PKR 0 · no sale</b></div>' +
+    '<div class="pp-main"><div class="pp-label">Loss at landed cost<small id="adj-note">0 units removed</small></div>' +
+    '<div class="pp-val down" id="adj-loss">PKR 0</div></div></div></div>' +
+    '</div></form>';
+  openModal(modalShell({
+    title: editing ? 'Edit adjustment' : 'Adjust stock',
+    sub: 'Remove units from stock at zero price — damage, return, sample or a stock-count correction.',
+    cls: 'wide',
+    body,
+    footer: '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
+      '<button type="submit" form="adjust-form" class="btn primary">' + icon('adjust') + (editing ? ' Save adjustment' : ' Remove from stock') + '</button>'
+  }), {
+    onMount(ov) {
+      const form = ov.querySelector('#adjust-form');
+      updateAdjustCalc(form);
+    }
+  });
+}
+
+function updateAdjustCalc(form) {
+  if (!form) return;
+  const sale = form.dataset.saleId ? state.sales.find((s) => s.id === form.dataset.saleId) : null;
+  const item = state.items.find((i) => i.id === form.dataset.itemId);
+  if (!item) return;
+  const st = itemStats(item);
+  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
+  const available = Math.max(0, num(item.units) - otherSold);
+  const qty = clamp(int((form.querySelector('#adj-qty') || {}).value), 0, available);
+  const unitCost = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
+  const set = (id, text) => { const el = form.querySelector('#' + id); if (el) el.textContent = text; };
+  set('adj-qty-hint', available + ' available to adjust · max ' + available);
+  set('adj-after', Math.max(0, available - qty) + ' units');
+  set('adj-note', qty + (qty === 1 ? ' unit removed' : ' units removed'));
+  set('adj-loss', money(unitCost * qty));
+}
+
+function submitAdjustForm(form) {
+  const sale = form.dataset.saleId ? state.sales.find((s) => s.id === form.dataset.saleId) : null;
+  const item = state.items.find((i) => i.id === form.dataset.itemId);
+  if (!item) { toast('This lot no longer exists.', 'err'); return; }
+  const st = itemStats(item);
+  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
+  const available = Math.max(0, num(item.units) - otherSold);
+  const qty = int((form.querySelector('#adj-qty') || {}).value);
+  const date = (form.querySelector('#adj-date') || {}).value || todayISO();
+  const reason = ((form.querySelector('#adj-reason') || {}).value || '').trim().slice(0, 120);
+  if (!(qty >= 1)) return formError(form, 'adj-qty', 'Remove at least 1 unit.');
+  if (qty > available) return formError(form, 'adj-qty', 'Only ' + available + ' units can be removed from this lot.');
+  if (!reason) return formError(form, 'adj-reason', 'Enter a reason for the adjustment.');
+  const costPKR = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
+  const pnlPKR = -(costPKR * qty);
+
+  if (sale) {
+    Object.assign(sale, {
+      itemName: item.name, date, qty, cur: 'PKR', unitPrice: 0, totalCur: 0, totalPKR: 0,
+      costPKR, pnlPKR, buyerType: 'walkin', accountId: null, accountName: '',
+      customer: '', kind: 'adjust', note: reason
+    });
+    if (!saveState()) return;
+    closeAllModals();
+    render();
+    toast('<b>Adjustment updated.</b> Loss ' + money(Math.abs(pnlPKR)) + ' · ' + esc(reason), 'info');
+    return;
+  }
+
+  state.sales.push({
+    id: uid('sl'), itemId: item.id, itemName: item.name, date, qty, cur: 'PKR',
+    unitPrice: 0, totalCur: 0, totalPKR: 0, costPKR, pnlPKR,
+    buyerType: 'walkin', accountId: null, accountName: '', customer: '',
+    kind: 'adjust', note: reason, ts: Date.now()
+  });
+  if (!saveState()) return;
+  closeAllModals();
+  render();
+  toast('<b>' + qty + ' unit' + (qty === 1 ? '' : 's') + ' removed.</b> Loss ' + money(Math.abs(pnlPKR)) + ' · ' + esc(reason), 'info');
+}
+
+/* ============================================================
+   BILL — canvas preview + a minimal PDF built by hand so the
+   download works offline in a browser and inside the APK.
+   ============================================================ */
+function billNoOf(sale) {
+  const raw = String((sale && sale.id) || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+  return 'AQ-' + (raw.slice(-6) || '000000');
+}
+
+function billCanvas(sale) {
+  const item = state.items.find((i) => i.id === sale.itemId);
+  const adj = isAdjustment(sale);
+  const W = 1440, H = 2037, M = 88;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const INK = '#0b1220', MUTED = '#64748b', LINE = '#e2e8f0', SOFT = '#f8fafc';
+  const TEAL = '#0f766e', MINT = '#14b8a6', RED = '#b91c1c', GREEN = '#15803d', AMBER = '#b45309';
+  const F = (w, s) => w + ' ' + s + 'px "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
+  const text = (str, x, y, o) => {
+    o = o || {};
+    g.font = F(o.w || 400, o.s || 20);
+    g.fillStyle = o.c || INK;
+    g.textAlign = o.a || 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillText(str == null ? '' : String(str), x, y);
+  };
+  const rr = (x, y, w, h, r) => {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  };
+  const fit = (str, maxW, w, s) => {
+    g.font = F(w, s);
+    let t = String(str || '');
+    if (g.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  };
+  const moneyC = (v) => money(v, sale.cur, sale.cur === 'PKR' ? 0 : 2);
+
+  /* page */
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, W, H);
+
+  /* header */
+  const hg = g.createLinearGradient(0, 0, W, 280);
+  hg.addColorStop(0, TEAL);
+  hg.addColorStop(1, '#134e4a');
+  g.fillStyle = hg;
+  g.fillRect(0, 0, W, 270);
+
+  g.fillStyle = 'rgba(255,255,255,.15)';
+  rr(M, 74, 94, 94, 24); g.fill();
+  text('AA', M + 47, 137, { w: 700, s: 40, c: '#ffffff', a: 'center' });
+  text('Asad Aqil Computers', M + 122, 120, { w: 700, s: 43, c: '#ffffff' });
+  text('Inventory OS · computers & accessories', M + 122, 158, { w: 400, s: 19, c: 'rgba(255,255,255,.82)' });
+  text(adj ? 'ADJUSTMENT NOTE' : 'SALES BILL', W - M, 108, { w: 700, s: 26, c: '#ffffff', a: 'right' });
+  text('No. ' + billNoOf(sale), W - M, 146, { w: 500, s: 19, c: 'rgba(255,255,255,.9)', a: 'right' });
+  text(fmtDate(sale.date), W - M, 178, { w: 400, s: 19, c: 'rgba(255,255,255,.8)', a: 'right' });
+
+  /* billed to */
+  const y0 = 336;
+  text(adj ? 'STOCK ITEM' : 'BILLED TO', M, y0, { w: 700, s: 14, c: MUTED });
+  const who = adj ? (item ? item.name : sale.itemName) : saleCustomerName(sale);
+  text(fit(who, 720, 700, 31), M, y0 + 46, { w: 700, s: 31 });
+  const sub = adj
+    ? 'Stock written off · ' + (sale.note || 'no reason recorded')
+    : (sale.buyerType === 'account' ? 'Account customer · on credit' : 'Walk-in customer · paid in full');
+  text(fit(sub, 760, 400, 18), M, y0 + 80, { s: 18, c: MUTED });
+
+  const paid = !adj && sale.buyerType !== 'account';
+  const chip = adj ? 'NO CHARGE' : paid ? 'PAID' : 'ON CREDIT';
+  g.font = F(700, 15);
+  const chipW = g.measureText(chip).width + 36;
+  const chipX = W - M - chipW;
+  g.fillStyle = adj ? '#f1f5f9' : paid ? '#dcfce7' : '#fef3c7';
+  rr(chipX, y0 - 26, chipW, 36, 18); g.fill();
+  text(chip, chipX + chipW / 2, y0 - 2, { w: 700, s: 15, a: 'center', c: adj ? '#475569' : paid ? GREEN : AMBER });
+  text(adj ? 'Loss recorded at cost' : paid ? 'Paid in full' : 'Added to account',
+    W - M, y0 + 46, { s: 18, c: MUTED, a: 'right' });
+
+  /* table */
+  const tY = y0 + 142;
+  const colQty = W - M - 318, colUnit = W - M - 196, colAmt = W - M - 22;
+  g.fillStyle = TEAL;
+  rr(M, tY, W - 2 * M, 54, 10); g.fill();
+  text('ITEM', M + 24, tY + 35, { w: 700, s: 15, c: '#ffffff' });
+  text('QTY', colQty, tY + 35, { w: 700, s: 15, c: '#ffffff', a: 'right' });
+  text('UNIT PRICE', colUnit, tY + 35, { w: 700, s: 15, c: '#ffffff', a: 'right' });
+  text('AMOUNT', colAmt, tY + 35, { w: 700, s: 15, c: '#ffffff', a: 'right' });
+
+  const rY = tY + 54, rowH = 100;
+  g.fillStyle = SOFT;
+  g.fillRect(M, rY, W - 2 * M, rowH);
+  g.strokeStyle = LINE; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(M, rY + rowH); g.lineTo(W - M, rY + rowH); g.stroke();
+  text(fit(item ? item.name : sale.itemName, colQty - M - 120, 600, 25), M + 24, rY + 44, { w: 600, s: 25 });
+  const meta = adj
+    ? 'Stock adjustment · ' + (sale.note || 'no reason recorded')
+    : (sale.note || ('Sold from lot bought ' + fmtDate(item ? item.date : sale.date)));
+  text(fit(meta, colQty - M - 120, 400, 17), M + 24, rY + 74, { s: 17, c: MUTED });
+  text(String(sale.qty), colQty, rY + 52, { s: 22, a: 'right' });
+  text(adj ? '—' : moneyC(sale.unitPrice), colUnit, rY + 52, { s: 22, a: 'right' });
+  text(adj ? 'No charge' : moneyC(sale.totalCur), colAmt, rY + 52, { w: 700, s: 24, a: 'right' });
+
+  /* totals */
+  const boxW = 600, bx = W - M - boxW;
+  let ty = rY + rowH + 54;
+  const rowLine = (label, val) => {
+    text(label, bx, ty, { s: 19, c: MUTED });
+    text(val, W - M, ty, { w: 500, s: 19, a: 'right' });
+    ty += 38;
+  };
+  if (adj) {
+    rowLine('Units written off', sale.qty + (sale.qty === 1 ? ' unit' : ' units'));
+    rowLine('Reason', fit(sale.note || '—', 380, 500, 19));
+  } else {
+    rowLine('Subtotal', moneyC(sale.totalCur));
+    if (sale.cur !== 'PKR') rowLine('In PKR', money(sale.totalPKR));
+    rowLine('Payment', sale.buyerType === 'account' ? 'On credit' : 'Paid in full');
+  }
+  ty += 4;
+  g.strokeStyle = LINE; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(bx, ty); g.lineTo(W - M, ty); g.stroke();
+  ty += 46;
+  text(adj ? 'LOSS AT COST' : 'TOTAL', bx, ty, { w: 700, s: 18, c: MUTED });
+  text(adj ? money(Math.abs(sale.pnlPKR)) : moneyC(sale.totalCur), W - M, ty + 12,
+    { w: 700, s: 38, c: adj ? RED : TEAL, a: 'right' });
+  if (!adj && sale.cur !== 'PKR') {
+    text(money(sale.totalPKR) + ' equivalent', W - M, ty + 44, { s: 17, c: MUTED, a: 'right' });
+  }
+  if (!adj && sale.accountId && accountById(sale.accountId)) {
+    const bal = accountBalance(sale.accountId);
+    text('Account balance now', W - M, ty + 88, { s: 17, c: MUTED, a: 'right' });
+    text(money(Math.abs(bal)) + (bal < 0 ? ' due' : bal > 0 ? ' credit' : ''),
+      W - M, ty + 116, { w: 700, s: 22, c: bal < 0 ? RED : GREEN, a: 'right' });
+  }
+
+  /* footer */
+  const fy = H - 160;
+  g.strokeStyle = LINE; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(M, fy - 42); g.lineTo(W - M, fy - 42); g.stroke();
+  text(adj ? 'This note records stock removed from inventory at zero price.' : 'Thank you for your business.',
+    M, fy, { w: 600, s: 20 });
+  text('Asad Aqil Computers · Inventory OS', M, fy + 34, { s: 16, c: MUTED });
+  text('Generated ' + fmtDate(todayISO()) + ' · ' + billNoOf(sale), W - M, fy + 34, { s: 16, c: MUTED, a: 'right' });
+
+  return cv;
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToBase64(bytes) {
+  let s = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(s);
+}
+
+/* A4 page with one full-page JPEG — no library, works offline. */
+function billPdfBytes(cv) {
+  const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+  const jpeg = base64ToBytes(dataUrl.slice(dataUrl.indexOf(',') + 1));
+  const enc = new TextEncoder();
+  const chunks = [];
+  let len = 0;
+  const put = (v) => {
+    const b = typeof v === 'string' ? enc.encode(v) : v;
+    chunks.push(b);
+    len += b.length;
+  };
+  const offsets = [0];
+  const begin = (n) => { offsets[n] = len; };
+  const pageW = 595.28, pageH = 841.89;
+
+  put('%PDF-1.4\n');
+  begin(1);
+  put('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2);
+  put('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  begin(3);
+  put('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + ']' +
+    ' /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+  begin(4);
+  put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+  put(jpeg);
+  put('\nendstream\nendobj\n');
+  const content = 'q\n' + pageW + ' 0 0 ' + pageH + ' 0 0 cm\n/Im0 Do\nQ\n';
+  begin(5);
+  put('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+  const xrefStart = len;
+  let xref = 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  put(xref);
+  put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF\n');
+
+  const out = new Uint8Array(len);
+  let pos = 0;
+  for (const c of chunks) { out.set(c, pos); pos += c.length; }
+  return out;
+}
+
+function openBillModal(saleId) {
+  const sale = state.sales.find((s) => s.id === saleId);
+  if (!sale) return;
+  const cv = billCanvas(sale);
+  cv.className = 'bill-canvas';
+  cv.setAttribute('role', 'img');
+  cv.setAttribute('aria-label', 'Bill ' + billNoOf(sale));
+  openModal(modalShell({
+    title: isAdjustment(sale) ? 'Adjustment note' : 'Bill',
+    sub: billNoOf(sale) + ' · ' + fmtDate(sale.date),
+    cls: 'wide bill-modal',
+    body: '<div class="bill-preview" id="bill-preview"></div>',
+    footer: '<button type="button" class="btn ghost" data-action="close-modal">Close</button>' +
+      '<button type="button" class="btn primary" data-action="download-bill" data-id="' + sale.id + '">' +
+      icon('download') + ' Download PDF</button>'
+  }), {
+    onMount(ov) {
+      const host = ov.querySelector('#bill-preview');
+      if (host) host.appendChild(cv);
+    }
+  });
+}
+
+function downloadBillPdf(saleId) {
+  const sale = state.sales.find((s) => s.id === saleId);
+  if (!sale) return;
+  let bytes;
+  try {
+    bytes = billPdfBytes(billCanvas(sale));
+  } catch (e) {
+    toast('Could not build the bill PDF.', 'err');
+    return;
+  }
+  const name = 'Asad-Aqil-Bill-' + billNoOf(sale) + '.pdf';
+  const native = window.AqilNative;
+  if (native && typeof native.savePdf === 'function') {
+    try {
+      const res = native.savePdf(bytesToBase64(bytes), name);
+      if (res) { toast('<b>Bill saved.</b> Check Downloads › ' + esc(name), 'ok'); return; }
+      toast('The phone could not save the bill. Try again.', 'err');
+      return;
+    } catch (e) { /* fall through to a normal download */ }
+  }
+  try {
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('<b>Bill downloaded.</b> ' + esc(name), 'ok');
+  } catch (e) {
+    toast('This browser blocked the download.', 'err');
+  }
 }
 
 /* ============================================================
@@ -3474,6 +3909,8 @@ function openItemDetail(id) {
   if (!item) return;
   const st = itemStats(item);
   const c = st.calc;
+  const adjQty = sum(st.sales.filter(isAdjustment), (s) => s.qty);
+  const soldQty = st.soldQty - adjQty;
   const body = '<div class="detail-grid">' +
     '<div class="detail-box"><div class="d-label">Landed cost / unit</div><div class="d-val">' + money2(c.unitPKR) + '</div></div>' +
     '<div class="detail-box"><div class="d-label">Stock left</div><div class="d-val">' + st.remaining + ' <small>of ' + item.units + ' units</small></div></div>' +
@@ -3483,7 +3920,8 @@ function openItemDetail(id) {
     '<div class="lot-badges" style="margin-top:10px">' +
     '<span class="badge ' + (item.handle ? 'gold' : 'flat') + '">' + (item.handle ? 'Handle' : 'No handle') + '</span>' +
     '<span class="badge ' + (item.loaded ? 'green' : 'flat') + '">' + (item.loaded ? 'Loaded' : 'Not loaded') + '</span>' +
-    '<span class="badge">' + st.soldQty + ' sold</span>' +
+    '<span class="badge">' + soldQty + ' sold</span>' +
+    (adjQty ? '<span class="badge red flat">' + adjQty + ' adjusted</span>' : '') +
     '</div>' +
     '<div class="fs-title" style="margin-top:14px">Cost breakdown</div>' +
     '<div class="breakdown">' +
@@ -3498,11 +3936,15 @@ function openItemDetail(id) {
     (st.sales.length ? '<div class="fs-title" style="margin-top:14px">Sales from this lot</div>' +
       '<div class="item-sales">' + st.sales.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((s) =>
         '<div class="is-row"><span class="is-date">' + fmtDateShort(s.date) + '</span>' +
-        '<span class="is-main">' + s.qty + ' × ' + money(s.unitPrice, s.cur) + ' · ' + (s.buyerType === 'account' ? esc(s.accountName || 'Account') : 'Walk-in') + '</span>' +
+        '<span class="is-main">' + (isAdjustment(s)
+          ? s.qty + ' × written off · ' + esc(s.note || 'no reason')
+          : s.qty + ' × ' + money(s.unitPrice, s.cur) + ' · ' + esc(saleCustomerName(s))) + '</span>' +
         '<span class="is-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) + '</span>' +
         '<span class="is-actions">' +
-        '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit sale">' + icon('pencil') + '</button>' +
-        '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete sale">' + icon('trash') + '</button>' +
+        '<button class="icon-btn subtle" data-action="adjust-sale" data-id="' + s.id + '" aria-label="Adjust stock" title="Adjust">' + icon('adjust') + '</button>' +
+        '<button class="icon-btn subtle" data-action="bill-sale" data-id="' + s.id + '" aria-label="Bill" title="Bill">' + icon('bill') + '</button>' +
+        '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit sale" title="Edit">' + icon('pencil') + '</button>' +
+        '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete sale" title="Delete">' + icon('trash') + '</button>' +
         '</span></div>').join('') + '</div>' : '');
   openModal(modalShell({
     title: item.name,
@@ -3510,6 +3952,7 @@ function openItemDetail(id) {
     cls: 'wide',
     body,
     footer: '<button type="button" class="btn danger left" data-action="delete-item" data-id="' + item.id + '">' + icon('trash') + ' Delete</button>' +
+      '<button type="button" class="btn ghost" data-action="adjust-item" data-id="' + item.id + '"' + (st.remaining < 1 ? ' disabled' : '') + '>' + icon('adjust') + ' Adjust</button>' +
       '<button type="button" class="btn ghost" data-action="edit-item" data-id="' + item.id + '">' + icon('pencil') + ' Edit</button>' +
       '<button type="button" class="btn primary" data-action="sell" data-id="' + item.id + '"' + (st.remaining < 1 ? ' disabled' : '') + '>' + icon('cart') + ' Sell</button>'
   }));
@@ -3536,7 +3979,7 @@ function deleteItemFlow(id) {
   if (!item) return;
   const st = itemStats(item);
   if (st.soldQty > 0) {
-    toast('This lot has ' + st.soldQty + ' sold units. Delete those stock-out records first.', 'err');
+    toast('This lot has ' + st.soldQty + ' units sold or adjusted. Delete those stock-out records first.', 'err');
     return;
   }
   openConfirm({
@@ -3557,10 +4000,13 @@ function deleteItemFlow(id) {
 function deleteSaleFlow(id) {
   const sale = state.sales.find((s) => s.id === id);
   if (!sale) return;
+  const adj = isAdjustment(sale);
   openConfirm({
-    title: 'Delete sale?',
-    body: 'Delete the sale of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>Stock returns to the lot and any linked account charge is removed.',
-    cta: 'Delete sale',
+    title: adj ? 'Delete adjustment?' : 'Delete sale?',
+    body: adj
+      ? 'Delete this write-off of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>The units return to stock and the loss is removed.'
+      : 'Delete the sale of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>Stock returns to the lot and any linked account charge is removed.',
+    cta: adj ? 'Delete adjustment' : 'Delete sale',
     danger: true,
     onConfirm() {
       state.sales = state.sales.filter((s) => s.id !== id);
@@ -3568,7 +4014,7 @@ function deleteSaleFlow(id) {
       saveState();
       closeAllModals();
       render();
-      toast('Sale deleted. Stock restored.', 'info');
+      toast(adj ? 'Adjustment deleted. Stock restored.' : 'Sale deleted. Stock restored.', 'info');
     }
   });
 }
@@ -3663,12 +4109,12 @@ function openDataModal() {
 }
 
 function exportData() {
-  const payload = { app: 'Aqil Computers Inventory OS', exportedAt: new Date().toISOString(), ...state };
+  const payload = { app: 'Asad Aqil Computers Inventory OS', exportedAt: new Date().toISOString(), ...state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'aqil-computers-backup-' + todayISO() + '.json';
+  a.download = 'asad-aqil-computers-backup-' + todayISO() + '.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -3684,7 +4130,7 @@ function handleImportFile(file) {
     catch (e) { toast('That file is not valid JSON.', 'err'); return; }
     if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items) || !Array.isArray(parsed.sales) ||
       !Array.isArray(parsed.accounts) || !Array.isArray(parsed.ledger) || !parsed.rates) {
-      toast('This is not an Aqil Computers backup file.', 'err');
+      toast('This is not an Asad Aqil Computers backup file.', 'err');
       return;
     }
     const counts = parsed.items.length + ' lots, ' + parsed.sales.length + ' sales, ' + parsed.accounts.length + ' accounts';
@@ -4591,7 +5037,7 @@ function openSyncModal(opts) {
   syncRT.locked = locked;
   syncRT.modalMode = syncConnected() ? 'status' : 'signin';
   const ov = openModal(modalShell({
-    title: locked ? 'Aqil Computers' : 'Cloud sync',
+    title: locked ? 'Asad Aqil Computers' : 'Cloud sync',
     sub: locked ? 'Sign in to open your shop' : 'Firebase · same data on every device',
     cls: 'narrow sync-modal' + (locked ? ' sync-gate' : ''),
     body: '<div id="sync-body">' + syncModalBody() + '</div>',
@@ -4829,7 +5275,7 @@ function render() {
   if (ac) ac.textContent = state.accounts.length;
   const pv = $('#path-view');
   if (pv) pv.textContent = VIEW_LABELS[route.view] || 'overview';
-  document.title = 'Aqil Computers — ' + (VIEW_LABELS[route.view] || 'overview');
+  document.title = 'Asad Aqil Computers — ' + (VIEW_LABELS[route.view] || 'overview');
   renderRailRates();
   updateFab(route);
 }
@@ -4900,9 +5346,21 @@ document.addEventListener('click', (e) => {
     case 'open-item': openItemDetail(id); break;
     case 'edit-sale': {
       const sl = state.sales.find((s) => s.id === id);
-      if (sl) { closeAllModals(); openSellModal(sl.itemId, sl.id); }
+      if (sl) {
+        closeAllModals();
+        if (isAdjustment(sl)) openAdjustModal(sl.itemId, sl.id);
+        else openSellModal(sl.itemId, sl.id);
+      }
       break;
     }
+    case 'adjust-sale': {
+      const sl = state.sales.find((s) => s.id === id);
+      if (sl) { closeAllModals(); openAdjustModal(sl.itemId, isAdjustment(sl) ? sl.id : null); }
+      break;
+    }
+    case 'adjust-item': closeAllModals(); openAdjustModal(id); break;
+    case 'bill-sale': closeAllModals(); openBillModal(id); break;
+    case 'download-bill': downloadBillPdf(id); break;
     case 'edit-item': closeAllModals(); openItemModal(id); break;
     case 'delete-item': deleteItemFlow(id); break;
     case 'sell': closeAllModals(); openSellModal(id); break;
@@ -4937,11 +5395,12 @@ document.addEventListener('click', (e) => {
     case 'demo-data': loadDemoFlow(); break;
     case 'qty-step': {
       const form = el.closest('form');
-      const input = form && form.querySelector('#s-qty');
+      const input = form && form.querySelector('#s-qty, #adj-qty');
       if (input) {
         const max = int(input.max) || 999999;
         input.value = clamp(int(input.value) + num(el.dataset.delta), 1, max);
-        updateSellCalc(form);
+        if (form.querySelector('#adj-qty')) updateAdjustCalc(form);
+        else updateSellCalc(form);
       }
       break;
     }
@@ -4954,6 +5413,7 @@ document.addEventListener('submit', (e) => {
   if (!form || !form.id && !form.dataset.rateForm) return;
   if (form.id === 'item-form') { e.preventDefault(); submitItemForm(form); return; }
   if (form.id === 'sell-form') { e.preventDefault(); submitSellForm(form); return; }
+  if (form.id === 'adjust-form') { e.preventDefault(); submitAdjustForm(form); return; }
   if (form.id === 'account-form') { e.preventDefault(); submitAccountForm(form); return; }
   if (form.id === 'entry-form') { e.preventDefault(); submitEntryForm(form); return; }
   if (form.id === 'sync-form') { e.preventDefault(); submitSyncForm(form); return; }
@@ -4969,6 +5429,8 @@ document.addEventListener('input', (e) => {
   if (itemForm) { updateItemCalc(itemForm); return; }
   const sellForm = e.target.closest('#sell-form');
   if (sellForm) { updateSellCalc(sellForm); return; }
+  const adjustForm = e.target.closest('#adjust-form');
+  if (adjustForm) { updateAdjustCalc(adjustForm); return; }
   const entryForm = e.target.closest('#entry-form');
   if (entryForm) updateEntryCalc(entryForm);
 });

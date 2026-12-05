@@ -1,6 +1,6 @@
-# Aqil Computers
+# Asad Aqil Computers
 
-Offline inventory, costing, sales and customer ledger for Aqil Computers.
+Offline inventory, costing, sales and customer ledger for Asad Aqil Computers.
 One self-contained HTML file, plus an Android app built with Capacitor.
 
 - **Web app / PWA:** https://khalilgemini214-boop.github.io/aqil-computers/
@@ -100,6 +100,55 @@ Each document carries:
 - The cloud copy belongs to one Firebase account. If you sign in with a different account, that is a different shop and the device starts a fresh pull.
 - Free tier: 20k writes and 50k reads per day. A busy day of a few hundred changes uses a small fraction of that.
 - `file://` may not support sign-in; the GitHub Pages, Cloudflare and APK versions do.
+
+
+## Stock out, adjustments and bills
+
+### Walk-in customer name
+
+The **Sell stock** form has an optional **Customer name** field for walk-in
+buyers. It is a label only:
+
+- It never creates an account and never touches the ledger.
+- The name is saved with the sale and shown in the stock-out list, the search
+  and the bill.
+- Account sales show the account name instead; the walk-in field is hidden.
+
+### Stock adjustments
+
+Every stock-out row has an **adjust** button (a minus in a circle) next to edit
+and delete. It opens a modal where you choose how many units to remove and enter
+a **label / reason** (damaged, returned, sample, stock-count fix…). The same
+button is on the lot detail modal, which is the only way to adjust a lot that
+has not been sold yet.
+
+An adjustment is a stock-out at **price 0**:
+
+- The units leave the lot exactly like a sale.
+- No money comes in and no account is charged.
+- The landed cost of those units is recorded as a **loss** in P&L.
+- It appears in the list with a red **Adjustment** badge and its reason.
+
+Delete an adjustment and the units return to stock, just like deleting a sale.
+
+### Bills and PDF
+
+Every stock-out row also has a **bill** button. It opens a bill showing the shop
+name, bill number, date, customer (walk-in name or account), the item, quantity,
+unit price, total, PKR equivalent, paid / on-credit status and, for account
+sales, the account balance. Adjustments get an **adjustment note** instead of a
+bill, with the reason and the loss at cost.
+
+**Download PDF** saves the bill to the device:
+
+- In a browser it downloads `Asad-Aqil-Bill-AQ-XXXXXX.pdf`.
+- In the Android app it is written to **Downloads** through a small native
+  bridge (`window.AqilNative.savePdf`). That bridge lives in
+  `android/.../MainActivity.java`, so it needs a new APK (`shell` bump + `v*`
+  tag); the web build alone cannot add it to an already-installed phone.
+
+The PDF is generated on the device with no library: the bill is drawn on a
+canvas, encoded as a JPEG and embedded in a hand-written single-page A4 PDF.
 
 
 ## How updates work
