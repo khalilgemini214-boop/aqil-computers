@@ -114,22 +114,30 @@ buyers. It is a label only:
   and the bill.
 - Account sales show the account name instead; the walk-in field is hidden.
 
+### Sell form order
+
+The sell form opens with the **quantity** focused. Pressing **Enter** moves to
+the **selling price**, then to the walk-in **customer name** (or the account
+picker when a customer account is selected). The "Sold to" choice and the
+customer field sit directly under the price.
+
 ### Stock adjustments
 
 Every stock-out row has an **adjust** button (a minus in a circle) next to edit
-and delete. It opens a modal where you choose how many units to remove and enter
-a **label / reason** (damaged, returned, sample, stock-count fix…). The same
-button is on the lot detail modal, which is the only way to adjust a lot that
-has not been sold yet.
+and delete. The same button is on the lot detail modal, which also works for a
+lot that has never been sold and for a sold-out lot.
 
-An adjustment is a stock-out at **price 0**:
+The adjustment modal lets you either:
 
-- The units leave the lot exactly like a sale.
-- No money comes in and no account is charged.
-- The landed cost of those units is recorded as a **loss** in P&L.
-- It appears in the list with a red **Adjustment** badge and its reason.
+- **Remove from stock** — the units leave the lot at price 0, no money comes in
+  and no account is charged. Their landed cost is recorded as a **loss**.
+- **Add to stock** — extra units (found, returned or missing from a count) go
+  back into the lot at cost. No profit is booked; stock value rises.
 
-Delete an adjustment and the units return to stock, just like deleting a sale.
+Both kinds require a **label / reason**. They are saved as ordinary records and
+can be edited, printed, deleted and synced. The **Sales** page has a filter for
+**All / Sales / Adjustments**, so every adjustment and stock addition is listed
+in one place with its reason. Deleting one reverses its effect on stock.
 
 ### Bills and PDF
 
@@ -137,7 +145,8 @@ Every stock-out row also has a **bill** button. It opens a bill showing the shop
 name, bill number, date, customer (walk-in name or account), the item, quantity,
 unit price, total, PKR equivalent, paid / on-credit status and, for account
 sales, the account balance. Adjustments get an **adjustment note** instead of a
-bill, with the reason and the loss at cost.
+bill, with the reason and the loss at cost; stock additions get a **stock added
+note** with the value added at cost.
 
 **Download PDF** saves the bill to the device:
 
@@ -149,6 +158,16 @@ bill, with the reason and the loss at cost.
 
 The PDF is generated on the device with no library: the bill is drawn on a
 canvas, encoded as a JPEG and embedded in a hand-written single-page A4 PDF.
+
+
+## Stock types and filters
+
+- New stock has an **item type**: Computer, RAM, Hard Disk or Other.
+- The type appears on the lot card and in the lot detail badges.
+- The Stock tab filters by **Handled** and **Loaded** (toggles, can be combined),
+  by **item type**, and by All / In stock / Sold out.
+- Every stock count reads **remaining / total**, e.g. `5 / 10 left`, so you can
+  see how much of the lot is still there (stock additions raise the total).
 
 
 ## How updates work

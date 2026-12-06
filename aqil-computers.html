@@ -1155,6 +1155,14 @@ body.on-ledger .tabbar{display:none}
 .bill-canvas{display:block;width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 @media(max-width:640px){.bill-preview{max-height:56dvh}}
 
+/* ---------- stock filters: handled / loaded / item type ---------- */
+.stock-flags{flex:none}
+.type-filter{flex:none;display:flex;align-items:center}
+.type-filter .inp{height:36px;min-width:128px;font-size:11.5px;padding:0 26px 0 10px}
+.sale-row.is-add .sale-title{color:var(--txt)}
+@media(max-width:640px){.type-filter{flex:1;min-width:128px}.type-filter .inp{width:100%}}
+@media(max-width:900px){.toolbar .type-filter{order:3;flex:1 1 128px;min-width:128px}.toolbar .type-filter .inp{width:100%}}
+
 /* ============================================================
    LIGHT THEME — "daylight workshop"
    Applies only when <html data-theme="light">.
@@ -1593,6 +1601,7 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .link-btn:hover{color:var(--mint-2)}
 [data-theme="light"] .bill-preview{background:#e8eef6;border-color:#cfdae8}
 [data-theme="light"] .bill-canvas{box-shadow:0 6px 20px rgba(15,35,60,.14)}
+[data-theme="light"] .type-filter .inp{background:#fff}
 
 </style>
 </head>
@@ -1742,10 +1751,21 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
+const ITEM_TYPES = [
+  { id: 'computer', label: 'Computer' },
+  { id: 'ram', label: 'RAM' },
+  { id: 'disk', label: 'Hard Disk' },
+  { id: 'other', label: 'Other' }
+];
+const itemTypeLabel = (t) => {
+  const f = ITEM_TYPES.find((x) => x.id === t);
+  return f ? f.label : 'Other';
+};
+const normalizeItemType = (t) => (ITEM_TYPES.some((x) => x.id === t) ? t : 'other');
 const META = {
   PKR: { name: 'Pakistani Rupee', color: 'var(--pkr)' },
   AED: { name: 'UAE Dirham', color: 'var(--aed)' },
@@ -1834,7 +1854,11 @@ const ui = {
   accCur: 'PKR',
   stockFilter: 'all',
   stockQuery: '',
+  stockType: 'all',
+  stockHandled: false,
+  stockLoaded: false,
   salesQuery: '',
+  salesFilter: 'all',
   accQuery: '',
   histFilter: 'all',
   ledgerQuery: '',
@@ -1882,6 +1906,7 @@ function normalizeItem(x, rates) {
     id: x.id,
     date: x.date || todayISO(),
     name: String(x.name || 'Untitled lot'),
+    type: normalizeItemType(x.type),
     boughtAED: num(x.boughtAED),
     units: Math.max(0, int(x.units)),
     packing: num(x.packing),
@@ -1928,8 +1953,9 @@ function normalizeSale(x) {
     accountName: x.accountName || '',
     /* Walk-in name only: it labels the sale, it never creates an account. */
     customer: String(x.customer || ''),
-    /* 'adjust' = stock written off at zero price (damage, return, correction). */
-    kind: x.kind === 'adjust' ? 'adjust' : 'sale',
+    /* 'adjust' = stock written off at zero price (damage, return, correction).
+       'adjust-add' = extra units put back into the lot at cost. */
+    kind: x.kind === 'adjust' ? 'adjust' : x.kind === 'adjust-add' ? 'adjust-add' : 'sale',
     note: x.note || '',
     ts: num(x.ts) || Date.now(),
     updatedAt: recordStamp(x), deviceId: recordDevice(x)
@@ -2040,20 +2066,27 @@ function itemCalc(it, ratesOverride) {
 
 function itemStats(item) {
   const sales = state.sales.filter((s) => s.itemId === item.id);
-  const soldQty = sum(sales, (s) => s.qty);
+  const soldQty = sum(sales.filter((s) => s.kind !== 'adjust' && s.kind !== 'adjust-add'), (s) => s.qty);
+  const writeOffQty = sum(sales.filter((s) => s.kind === 'adjust'), (s) => s.qty);
+  const addedQty = sum(sales.filter((s) => s.kind === 'adjust-add'), (s) => s.qty);
   const revenue = sum(sales, (s) => s.totalPKR);
   const pnl = sum(sales, (s) => s.pnlPKR);
   const calc = itemCalc(item);
-  const remaining = Math.max(0, num(item.units) - soldQty);
+  const totalUnits = Math.max(0, num(item.units) + addedQty);
+  const outQty = soldQty + writeOffQty;
+  const remaining = Math.max(0, totalUnits - outQty);
   return {
-    calc, sales, soldQty, revenue, pnl, remaining,
+    calc, sales, soldQty, writeOffQty, addedQty, totalUnits, outQty, revenue, pnl, remaining,
     stockValue: remaining * calc.unitPKR,
-    soldPct: item.units > 0 ? clamp((soldQty / item.units) * 100, 0, 100) : 0
+    soldPct: totalUnits > 0 ? clamp((outQty / totalUnits) * 100, 0, 100) : 0
   };
 }
 
-/* Stock written off rather than sold: no money in, the cost is the loss. */
-const isAdjustment = (s) => !!s && s.kind === 'adjust';
+/* Stock written off (remove) or put back (add) rather than sold. */
+const isStockAdd = (s) => !!s && s.kind === 'adjust-add';
+const isAdjustment = (s) => !!s && (s.kind === 'adjust' || s.kind === 'adjust-add');
+/* Effect of one record on the lot's remaining stock: +qty leaves, -qty returns. */
+const saleStockDelta = (s) => (isStockAdd(s) ? -num(s.qty) : num(s.qty));
 const saleCustomerName = (s) => (s && s.buyerType === 'account'
   ? (s.accountName || 'Account')
   : (String((s && s.customer) || '').trim() || 'Walk-in customer'));
@@ -2131,7 +2164,7 @@ function dashboardTotals() {
   const stockValue = sum(active, (x) => x.stockValue);
   const revenue = sum(state.sales, (s) => s.totalPKR);
   const pnl = sum(state.sales, (s) => s.pnlPKR);
-  const unitsSold = sum(state.sales, (s) => s.qty);
+  const unitsSold = sum(state.sales, (s) => saleStockDelta(s));
   const receivable = state.accounts.reduce((acc, a) => acc + Math.max(0, -accountBalance(a.id)), 0);
   const advances = state.accounts.reduce((acc, a) => acc + Math.max(0, accountBalance(a.id)), 0);
   const withDue = state.accounts.filter((a) => accountBalance(a.id) < -0.5).length;
@@ -2263,7 +2296,7 @@ function lotsCard(rows) {
       return '<div class="lot-mini-row" data-action="open-item" data-id="' + x.item.id + '" role="button" tabindex="0">' +
         '<div class="mini-ico">' + icon('laptop') + '</div>' +
         '<div class="mini-main"><div class="mini-name">' + esc(name) + '</div>' +
-        '<div class="mini-meta">' + x.remaining + ' of ' + x.item.units + ' left · ' + money(x.calc.unitPKR) + '/unit</div>' +
+        '<div class="mini-meta">' + x.remaining + ' of ' + x.totalUnits + ' left · ' + money(x.calc.unitPKR) + '/unit</div>' +
         '<div class="mini-bar"><i style="width:' + (100 - x.soldPct) + '%"></i></div></div>' +
         '<div class="mini-val"><b>' + money(x.stockValue) + '</b><span>at cost</span></div></div>';
     }).join('')
@@ -2353,12 +2386,13 @@ function lotCard(item) {
   const soldOut = st.remaining <= 0;
   return '<article class="card lot-card lot' + (soldOut ? ' sold' : '') + '">' +
     '<div class="lot-head"><div class="lot-name" title="' + esc(item.name) + '">' + esc(item.name) + '</div>' +
-    '<span class="badge ' + (soldOut ? 'red' : 'mint') + '">' + (soldOut ? 'Sold' : st.remaining + ' left') + '</span></div>' +
-    '<div class="lot-date">' + fmtDate(item.date) + ' · ' + item.units + ' units</div>' +
+    '<span class="badge ' + (soldOut ? 'red' : 'mint') + '">' + (soldOut ? 'Sold' : st.remaining + ' / ' + st.totalUnits + ' left') + '</span></div>' +
+    '<div class="lot-date">' + fmtDate(item.date) + ' · ' + item.units + ' units' + (st.addedQty ? ' · ' + st.addedQty + ' added' : '') + '</div>' +
     '<div class="lc-price">' +
     '<div><span class="lc-k">Landed / unit</span><b>' + money2(st.calc.unitPKR) + '</b></div>' +
     '<div class="lc-right"><span class="lc-k">Stock value</span><b>' + money(st.stockValue) + '</b></div></div>' +
     '<div class="lc-flags">' +
+    '<span class="lc-flag" style="--c:var(--mint)"><i></i>' + esc(itemTypeLabel(item.type)) + '</span>' +
     '<span class="lc-flag" style="--c:' + (item.handle ? 'var(--gold)' : 'var(--dim)') + '"><i></i>' + (item.handle ? 'Handle' : 'No handle') + '</span>' +
     '<span class="lc-flag" style="--c:' + (item.loaded ? 'var(--green)' : 'var(--dim)') + '"><i></i>' + (item.loaded ? 'Loaded' : 'Not loaded') + '</span>' +
     (st.soldQty ? '<span class="lc-sold">' + st.soldQty + ' sold</span>' : '') + '</div>' +
@@ -2373,7 +2407,10 @@ function filteredStock() {
     .sort((a, b) => (b.item.date || '').localeCompare(a.item.date || '') || (b.item.createdAt || 0) - (a.item.createdAt || 0));
   if (ui.stockFilter === 'instock') list = list.filter((x) => x.remaining > 0);
   if (ui.stockFilter === 'sold') list = list.filter((x) => x.remaining <= 0);
-  if (q) list = list.filter((x) => (x.item.name + ' ' + x.item.date + ' ' + x.item.units).toLowerCase().includes(q));
+  if (ui.stockHandled) list = list.filter((x) => x.item.handle);
+  if (ui.stockLoaded) list = list.filter((x) => x.item.loaded);
+  if (ui.stockType !== 'all') list = list.filter((x) => normalizeItemType(x.item.type) === ui.stockType);
+  if (q) list = list.filter((x) => (x.item.name + ' ' + x.item.date + ' ' + x.item.units + ' ' + itemTypeLabel(x.item.type)).toLowerCase().includes(q));
   return list;
 }
 
@@ -2388,6 +2425,14 @@ function viewStock() {
     '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="stock-search" type="search" placeholder="Search lots…" value="' + esc(ui.stockQuery) + '" autocomplete="off"></div>' +
     '<div class="chips">' + [['all', 'All'], ['instock', 'In stock'], ['sold', 'Sold out']].map((f) =>
       '<button class="chip ' + (ui.stockFilter === f[0] ? 'active' : '') + '" data-action="filter-stock" data-filter="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>' +
+    '<div class="chips stock-flags">' +
+    '<button class="chip ' + (ui.stockHandled ? 'active' : '') + '" data-action="toggle-stock-flag" data-flag="handled" aria-pressed="' + (ui.stockHandled ? 'true' : 'false') + '">Handled</button>' +
+    '<button class="chip ' + (ui.stockLoaded ? 'active' : '') + '" data-action="toggle-stock-flag" data-flag="loaded" aria-pressed="' + (ui.stockLoaded ? 'true' : 'false') + '">Loaded</button>' +
+    '</div>' +
+    '<label class="type-filter"><select class="inp" id="stock-type" aria-label="Filter by item type">' +
+    '<option value="all"' + (ui.stockType === 'all' ? ' selected' : '') + '>All types</option>' +
+    ITEM_TYPES.map((t) => '<option value="' + t.id + '"' + (ui.stockType === t.id ? ' selected' : '') + '>' + t.label + '</option>').join('') +
+    '</select></label>' +
     '<div class="toolbar-right"><span class="dim" style="font-family:var(--mono);font-size:9px">' + list.length + ' LOTS</span></div></div>' +
     (list.length ? '<div class="lot-grid" id="stock-list">' + list.map((x) => lotCard(x.item)).join('') + '</div>'
       : emptyState({
@@ -2403,6 +2448,8 @@ function viewStock() {
 function filteredSales() {
   const q = ui.salesQuery.trim().toLowerCase();
   let list = state.sales.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
+  if (ui.salesFilter === 'sales') list = list.filter((s) => !isAdjustment(s));
+  if (ui.salesFilter === 'adjustments') list = list.filter(isAdjustment);
   if (q) list = list.filter((s) => (s.itemName + ' ' + (s.accountName || '') + ' ' + (s.customer || '') + ' ' + s.date + ' ' + (s.note || '') + ' ' + s.cur).toLowerCase().includes(q));
   return list;
 }
@@ -2411,15 +2458,17 @@ function viewSales() {
   const list = filteredSales();
   const revenue = sum(list, (s) => s.totalPKR);
   const pnl = sum(list, (s) => s.pnlPKR);
-  const units = sum(list, (s) => s.qty);
+  const units = sum(list, (s) => saleStockDelta(s));
   return '<div class="sales-page"><div class="page-head"><div><div class="eyebrow">Stock out · sales</div><h1>Sales</h1></div>' +
     '<div class="head-actions"><button class="btn primary sales-add" data-action="new-sale">' + icon('plus') + ' Record sale</button></div></div>' +
     '<div class="card acc-sums sales-sums">' +
     '<div class="acc-sum revenue"><span>Revenue</span><b title="' + esc(money(revenue)) + '">' + money(revenue) + '</b></div>' +
     '<div class="acc-sum profit"><span>P&amp;L</span><b class="' + (pnl >= 0 ? 'up' : 'down') + '" title="' + esc(money(pnl)) + '">' + money(pnl) + '</b></div>' +
-    '<div class="acc-sum units"><span>Units out</span><b>' + nf(units) + '</b></div>' +
+    '<div class="acc-sum units"><span>Units net</span><b>' + nf(units) + '</b></div>' +
     '</div>' +
-    '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, customer, date…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div></div>' +
+    '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, customer, reason…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div>' +
+    '<div class="chips">' + [['all', 'All'], ['sales', 'Sales'], ['adjustments', 'Adjustments']].map((f) =>
+      '<button class="chip ' + (ui.salesFilter === f[0] ? 'active' : '') + '" data-action="filter-sales" data-filter="' + f[0] + '">' + f[1] + '</button>').join('') + '</div></div>' +
     (state.sales.length === 0
       ? emptyState({
         icon: 'cart', title: 'No stock out yet',
@@ -2429,31 +2478,34 @@ function viewSales() {
           : '<a class="btn primary" href="#/stock">' + icon('plus') + ' Add stock</a>'
       })
       : list.length === 0
-        ? emptyState({ icon: 'search', title: 'No sales match', text: 'Try a different search.' })
+        ? emptyState({ icon: 'search', title: 'No records match', text: 'Try a different search or filter.' })
         : '<div class="card list-card sales-list"><div class="list-head"><span>Item / buyer</span><span>Revenue / P&amp;L</span><span></span></div>' +
         '<div id="sales-list">' + list.map((s) => {
           const st = state.items.find((i) => i.id === s.itemId);
           const adj = isAdjustment(s);
+          const add = isStockAdd(s);
           const margin = s.totalPKR > 0 ? (s.pnlPKR / s.totalPKR) * 100 : 0;
-          const buyer = adj ? 'Adjustment' : saleCustomerName(s);
-          return '<div class="sale-row' + (adj ? ' is-adj' : '') + '"><div class="sale-main">' +
+          const buyer = add ? 'Stock added' : adj ? 'Adjustment' : saleCustomerName(s);
+          return '<div class="sale-row' + (add ? ' is-add' : adj ? ' is-adj' : '') + '"><div class="sale-main">' +
             '<div class="sale-title">' + esc(s.itemName || (st ? st.name : 'Deleted lot')) +
-            (adj ? '<span class="badge red flat adj-badge">Adjustment</span>' : '') + '</div>' +
-            '<div class="sale-sub"><span>' + s.qty + ' × ' + (adj ? 'written off' : money(s.unitPrice, s.cur)) + '</span><span class="sep">·</span>' +
+            (add ? '<span class="badge green flat adj-badge">Stock added</span>' : adj ? '<span class="badge red flat adj-badge">Adjustment</span>' : '') + '</div>' +
+            '<div class="sale-sub"><span>' + s.qty + ' × ' + (add ? 'added back' : adj ? 'written off' : money(s.unitPrice, s.cur)) + '</span><span class="sep">·</span>' +
             '<span class="buyer">' + esc(buyer) + '</span>' +
             (adj && s.note ? '<span class="sep">·</span><span class="adj-reason">' + esc(s.note) + '</span>' : '') +
             '<span class="sep">·</span><span>' + relDay(s.date) + '</span></div></div>' +
             '<div class="sale-money">' +
-            (adj
-              ? '<div class="sale-amt muted">No charge</div><div class="sale-pnl down">' + signedMoney(s.pnlPKR) + '<small>loss at cost</small></div>'
-              : '<div class="sale-amt">' + money(s.totalPKR) + (s.cur !== 'PKR' ? '<small>' + money(s.totalCur, s.cur) + '</small>' : '') + '</div>' +
-                '<div class="sale-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) +
-                '<small>' + (margin >= 0 ? '+' : '') + nf(margin, 1) + '% margin</small></div>') + '</div>' +
+            (add
+              ? '<div class="sale-amt muted">No charge</div><div class="sale-pnl up">' + money((s.costPKR || 0) * s.qty) + '<small>value at cost</small></div>'
+              : adj
+                ? '<div class="sale-amt muted">No charge</div><div class="sale-pnl down">' + signedMoney(s.pnlPKR) + '<small>loss at cost</small></div>'
+                : '<div class="sale-amt">' + money(s.totalPKR) + (s.cur !== 'PKR' ? '<small>' + money(s.totalCur, s.cur) + '</small>' : '') + '</div>' +
+                  '<div class="sale-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) +
+                  '<small>' + (margin >= 0 ? '+' : '') + nf(margin, 1) + '% margin</small></div>') + '</div>' +
             '<div class="sale-actions">' +
             '<button class="icon-btn subtle" data-action="adjust-sale" data-id="' + s.id + '" aria-label="Adjust stock" title="Adjust stock">' + icon('adjust') + '</button>' +
-            '<button class="icon-btn subtle" data-action="bill-sale" data-id="' + s.id + '" aria-label="Bill" title="Bill">' + icon('bill') + '</button>' +
-            '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit sale" title="Edit">' + icon('pencil') + '</button>' +
-            '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete sale" title="Delete">' + icon('trash') + '</button>' +
+            '<button class="icon-btn subtle" data-action="bill-sale" data-id="' + s.id + '" aria-label="' + (adj ? 'Adjustment note' : 'Bill') + '" title="' + (adj ? 'Adjustment note' : 'Bill') + '">' + icon('bill') + '</button>' +
+            '<button class="icon-btn subtle" data-action="edit-sale" data-id="' + s.id + '" aria-label="Edit" title="Edit">' + icon('pencil') + '</button>' +
+            '<button class="icon-btn subtle" data-action="delete-sale" data-id="' + s.id + '" aria-label="Delete" title="Delete">' + icon('trash') + '</button>' +
             '</div></div>';
         }).join('') + '</div></div>') +
     '</div>';
@@ -2981,6 +3033,9 @@ function itemFormBody(draft, isEdit, rates) {
     '<div class="field"><label class="flabel" for="f-date">Date</label><input class="inp" id="f-date" name="date" type="date" value="' + (draft.date || todayISO()) + '" max="' + todayISO() + '" required></div>' +
     '<div class="field"><label class="flabel" for="f-units">Total units <span class="fhint">quantity</span></label><input class="inp" id="f-units" name="units" type="number" min="1" step="1" inputmode="numeric" value="' + (draft.units || '') + '" placeholder="0" required></div>' +
     '<div class="field full"><label class="flabel" for="f-name">Item name</label><input class="inp" id="f-name" name="name" type="text" value="' + esc(draft.name || '') + '" placeholder="e.g. Sur Lap 2, SSD 256GB, Dell 3590" maxlength="90" data-autofocus required></div>' +
+    '<div class="field full"><label class="flabel" for="f-type">Item type</label><select class="inp" id="f-type" name="type">' +
+    ITEM_TYPES.map((t) => '<option value="' + t.id + '"' + (normalizeItemType(draft.type) === t.id ? ' selected' : '') + '>' + t.label + '</option>').join('') +
+    '</select><div class="field-aux">Shown on the lot card and used by the type filter in Stock.</div></div>' +
     '</div></div>' +
 
     '<div class="form-section"><div class="fs-title">Purchase &amp; packing</div><div class="f-grid">' +
@@ -3033,7 +3088,7 @@ function openItemModal(id) {
   if (id && !item) return;
   const isEdit = !!item;
   const draft = item || {
-    date: todayISO(), name: '', boughtAED: '', units: '', packing: '', packingMode: 'lot',
+    date: todayISO(), name: '', type: 'computer', boughtAED: '', units: '', packing: '', packingMode: 'lot',
     airUSD: '', seaAFN: '', otherPKR: '', handle: true, loaded: true
   };
   const rates = item ? item.rates : state.rates;
@@ -3063,6 +3118,7 @@ function readItemInputs(form) {
   return {
     date: (form.querySelector('#f-date') || {}).value || todayISO(),
     name: ((form.querySelector('#f-name') || {}).value || '').trim(),
+    type: normalizeItemType((form.querySelector('#f-type') || {}).value),
     boughtAED: num((form.querySelector('#f-buy') || {}).value),
     units: int((form.querySelector('#f-units') || {}).value),
     packing: num((form.querySelector('#f-pack') || {}).value),
@@ -3117,7 +3173,8 @@ function submitItemForm(form) {
   if (raw.packing < 0 || raw.airUSD < 0 || raw.seaAFN < 0 || raw.otherPKR < 0) return formError(form, 'f-pack', 'Costs cannot be negative.');
   if (existing) {
     const st = itemStats(existing);
-    if (raw.units < st.soldQty) return formError(form, 'f-units', 'You already sold ' + st.soldQty + ' units from this lot.');
+    const minBase = Math.max(0, st.outQty - st.addedQty);
+    if (raw.units < minBase) return formError(form, 'f-units', 'This lot already moved ' + st.outQty + ' units. Total units cannot be below ' + minBase + '.');
     Object.assign(existing, raw, { rates });
   } else {
     state.items.push({ id: uid('it'), createdAt: Date.now(), ...raw, rates });
@@ -3139,8 +3196,7 @@ function openSellModal(id, saleId) {
     return;
   }
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
+  const available = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
   if (!sale && st.remaining < 1) { toast('This lot is sold out.', 'err'); return; }
   if (available < 1) { toast('There are no units available for this sale.', 'err'); return; }
   const accounts = state.accounts.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -3158,25 +3214,16 @@ function openSellModal(id, saleId) {
     '<div class="sell-item"><div class="av">' + icon('laptop') + '</div>' +
     '<div class="si-main"><div class="si-name">' + esc(item.name) + '</div>' +
     '<div class="si-sub">Cost ' + money2(unitCost) + '/unit · ' + (editing ? 'sold ' + fmtDate(sale.date) : 'bought ' + fmtDate(item.date)) + '</div></div>' +
-    '<div class="si-stock">' + st.remaining + ' left<small>in stock</small></div></div>' +
+    '<div class="si-stock">' + st.remaining + ' of ' + st.totalUnits + ' left<small>in stock</small></div></div>' +
     '<div class="f-grid">' +
     '<div class="field"><label class="flabel" for="s-qty">Quantity</label><div class="qty-row">' +
     '<button type="button" class="qty-btn" data-action="qty-step" data-delta="-1" aria-label="Decrease quantity">−</button>' +
-    '<input class="inp" id="s-qty" name="qty" type="number" min="1" max="' + available + '" step="1" inputmode="numeric" value="' + qty + '">' +
+    '<input class="inp" id="s-qty" name="qty" type="number" min="1" max="' + available + '" step="1" inputmode="numeric" value="' + qty + '" data-autofocus>' +
     '<button type="button" class="qty-btn" data-action="qty-step" data-delta="1" aria-label="Increase quantity">+</button></div>' +
-    '<div class="field-aux" id="s-qty-hint">' + (editing ? st.remaining + ' in stock now · max ' + available + ' for this sale' : available + ' available') + '</div></div>' +
-    '<div class="field"><label class="flabel" for="s-date">Date</label><input class="inp" id="s-date" name="date" type="date" value="' + date + '" max="' + todayISO() + '">' +
-    '<div class="field-aux">&nbsp;</div></div>' +
-    '<div class="field full"><label class="flabel" for="s-price">Selling price / unit</label>' +
-    '<input class="inp" id="s-price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + (price || '') + '" placeholder="0.00" data-autofocus required>' +
+    '<div class="field-aux" id="s-qty-hint">' + (editing ? st.remaining + ' in stock now · max ' + available + ' for this sale' : available + ' of ' + st.totalUnits + ' available') + '</div></div>' +
+    '<div class="field"><label class="flabel" for="s-price">Selling price / unit</label>' +
+    '<input class="inp" id="s-price" name="price" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + (price || '') + '" placeholder="0.00" required>' +
     '<div class="field-aux" id="s-price-aux">Live P&amp;L calculated in PKR</div></div>' +
-    '<div class="field full"><span class="flabel">Sell in</span>' + currencyRadio('sellcur', cur) + '</div>' +
-    '<div class="field full"><div class="pnl-panel" style="margin-top:0">' +
-    '<div class="pp-row"><span>Sale total</span><b id="s-total-cur">PKR 0</b></div>' +
-    '<div class="pp-row"><span>Sale total in PKR</span><b id="s-total-pkr">PKR 0</b></div>' +
-    '<div class="pp-row"><span>Cost of goods</span><b id="s-cost">PKR 0</b></div>' +
-    '<div class="pp-main"><div class="pp-label">Profit on this sale<small id="s-margin">0% margin</small></div>' +
-    '<div class="pp-val" id="s-pnl">PKR 0</div></div></div></div>' +
     '<div class="field full"><span class="flabel">Sold to</span><div class="seg">' +
     '<label><input type="radio" name="buyer" value="walkin"' + (buyer === 'walkin' ? ' checked' : '') + '><span>Walk-in customer</span></label>' +
     '<label' + (accounts.length ? '' : ' style="opacity:.55"') + '><input type="radio" name="buyer" value="account"' + (buyer === 'account' ? ' checked' : '') + (accounts.length ? '' : ' disabled') + '><span>Customer account</span></label>' +
@@ -3188,8 +3235,17 @@ function openSellModal(id, saleId) {
     '<div class="field full" id="acct-wrap"' + (buyer === 'account' ? '' : ' hidden') + '><label class="flabel" for="s-account">Account</label>' +
     '<select class="inp" id="s-account" name="account">' + accounts.map((a) => '<option value="' + a.id + '"' + (sale && sale.accountId === a.id ? ' selected' : '') + '>' + esc(a.name) + (accountBalance(a.id) < -0.5 ? ' — ' + money(Math.abs(accountBalance(a.id))) + ' due' : '') + '</option>').join('') + '</select>' +
     '<div class="field-aux" id="s-acc-hint"></div></div>' +
-    '<div class="field full"><label class="flabel" for="s-note">Note <span class="fhint">optional</span></label>' +
-    '<input class="inp" id="s-note" name="note" type="text" maxlength="120" value="' + esc(note) + '" placeholder="Serial, reference, discount…"></div>' +
+    '<div class="field full"><span class="flabel">Sell in</span>' + currencyRadio('sellcur', cur) + '</div>' +
+    '<div class="field"><label class="flabel" for="s-date">Date</label><input class="inp" id="s-date" name="date" type="date" value="' + date + '" max="' + todayISO() + '">' +
+    '<div class="field-aux">&nbsp;</div></div>' +
+    '<div class="field"><label class="flabel" for="s-note">Note <span class="fhint">optional</span></label>' +
+    '<input class="inp" id="s-note" name="note" type="text" maxlength="120" value="' + esc(note) + '" placeholder="Serial, reference, discount…"><div class="field-aux">&nbsp;</div></div>' +
+    '<div class="field full"><div class="pnl-panel" style="margin-top:0">' +
+    '<div class="pp-row"><span>Sale total</span><b id="s-total-cur">PKR 0</b></div>' +
+    '<div class="pp-row"><span>Sale total in PKR</span><b id="s-total-pkr">PKR 0</b></div>' +
+    '<div class="pp-row"><span>Cost of goods</span><b id="s-cost">PKR 0</b></div>' +
+    '<div class="pp-main"><div class="pp-label">Profit on this sale<small id="s-margin">0% margin</small></div>' +
+    '<div class="pp-val" id="s-pnl">PKR 0</div></div></div></div>' +
     '</div></form>';
   openModal(modalShell({
     title: editing ? 'Edit sale' : 'Sell stock',
@@ -3228,8 +3284,7 @@ function updateSellCalc(form) {
   const item = state.items.find((i) => i.id === form.dataset.itemId);
   if (!item) return;
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
+  const available = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
   const qtyEl = form.querySelector('#s-qty');
   const qty = clamp(int(qtyEl.value), 0, available);
   const price = num((form.querySelector('#s-price') || {}).value);
@@ -3251,7 +3306,7 @@ function updateSellCalc(form) {
   const set = (id, text) => { const el = form.querySelector('#' + id); if (el) el.textContent = text; };
   set('s-qty-hint', sale
     ? st.remaining + ' in stock now · max ' + available + ' for this sale'
-    : available + ' available · max ' + available);
+    : available + ' of ' + st.totalUnits + ' available');
   set('s-price-aux', cur === 'PKR'
     ? 'Cost ' + money2(unitCost) + ' / unit'
     : money2(unitPKR) + ' / unit in PKR · 1 ' + cur + ' = ' + nf(rate, 4) + ' PKR' + (rateLocked ? ' · locked at sale' : ''));
@@ -3274,8 +3329,7 @@ function submitSellForm(form) {
   const item = state.items.find((i) => i.id === form.dataset.itemId);
   if (!item) { toast('This lot no longer exists.', 'err'); return; }
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
+  const available = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
   const qty = int((form.querySelector('#s-qty') || {}).value);
   const price = num((form.querySelector('#s-price') || {}).value);
   const cur = (form.querySelector('input[name="sellcur"]:checked') || {}).value || 'PKR';
@@ -3373,7 +3427,7 @@ function openSalePicker() {
       '<button type="button" class="picker-row" data-action="pick-sale" data-id="' + x.item.id + '">' +
       '<div class="mini-ico">' + icon('laptop') + '</div>' +
       '<div class="picker-main"><div class="picker-name">' + esc(x.item.name) + '</div>' +
-      '<div class="picker-sub">' + x.remaining + ' left · cost ' + money(x.calc.unitPKR) + '</div></div>' +
+      '<div class="picker-sub">' + x.remaining + ' of ' + x.totalUnits + ' left · cost ' + money(x.calc.unitPKR) + '</div></div>' +
       '<div class="picker-val">' + money(x.calc.unitPKR) + '<small>per unit cost</small></div></button>').join('') + '</div>'
     : emptyState({ icon: 'box', title: 'Nothing in stock', text: 'Add a lot first, then record a sale.', actions: '<button class="btn primary" data-action="new-item">' + icon('plus') + ' Add item</button>' });
   openModal(modalShell({
@@ -3384,8 +3438,10 @@ function openSalePicker() {
 
 /* ============================================================
    STOCK ADJUSTMENT
-   Stock leaves the lot at zero price. The landed cost of those
-   units becomes a loss — no money in, no account charge.
+   Remove units (write-off at zero price, cost becomes a loss)
+   or add units back (stock value rises at cost, no profit).
+   Both are saved as stock-out records so they can be reviewed,
+   edited, printed and synced like everything else.
    ============================================================ */
 function openAdjustModal(itemId, saleId) {
   const sale = saleId ? state.sales.find((s) => s.id === saleId) : null;
@@ -3395,10 +3451,9 @@ function openAdjustModal(itemId, saleId) {
     return;
   }
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
-  if (available < 1) { toast('There are no units left to adjust on this lot.', 'err'); return; }
   const editing = !!sale;
+  const mode = editing && isStockAdd(sale) ? 'add' : 'remove';
+  const base = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
   const qty = sale ? sale.qty : 1;
   const date = sale ? sale.date : todayISO();
   const reason = sale ? (sale.note || '') : '';
@@ -3406,32 +3461,37 @@ function openAdjustModal(itemId, saleId) {
   const body = '<form id="adjust-form" autocomplete="off" data-item-id="' + item.id + '" data-sale-id="' + (sale ? sale.id : '') + '">' +
     '<div class="sell-item"><div class="av">' + icon('adjust') + '</div>' +
     '<div class="si-main"><div class="si-name">' + esc(item.name) + '</div>' +
-    '<div class="si-sub">Cost ' + money2(unitCost) + '/unit · ' + (editing ? 'written off ' + fmtDate(sale.date) : 'bought ' + fmtDate(item.date)) + '</div></div>' +
-    '<div class="si-stock">' + st.remaining + ' left<small>in stock</small></div></div>' +
+    '<div class="si-sub">Cost ' + money2(unitCost) + '/unit · ' + (editing ? 'adjustment ' + fmtDate(sale.date) : 'bought ' + fmtDate(item.date)) + '</div></div>' +
+    '<div class="si-stock">' + st.remaining + ' of ' + st.totalUnits + ' left<small>in stock</small></div></div>' +
     '<div class="f-grid">' +
-    '<div class="field"><label class="flabel" for="adj-qty">Units to remove</label><div class="qty-row">' +
+    '<div class="field full"><span class="flabel">Adjustment</span><div class="seg">' +
+    '<label><input type="radio" name="adjdir" value="remove"' + (mode === 'remove' ? ' checked' : '') + '><span>Remove from stock</span></label>' +
+    '<label><input type="radio" name="adjdir" value="add"' + (mode === 'add' ? ' checked' : '') + '><span>Add to stock</span></label>' +
+    '</div><div class="field-aux" id="adj-dir-hint"></div></div>' +
+    '<div class="field"><label class="flabel" for="adj-qty" id="adj-qty-label">Units to remove</label><div class="qty-row">' +
     '<button type="button" class="qty-btn" data-action="qty-step" data-delta="-1" aria-label="Decrease quantity">−</button>' +
-    '<input class="inp" id="adj-qty" name="qty" type="number" min="1" max="' + available + '" step="1" inputmode="numeric" value="' + qty + '" data-autofocus>' +
+    '<input class="inp" id="adj-qty" name="qty" type="number" min="1" max="' + base + '" step="1" inputmode="numeric" value="' + qty + '" data-autofocus>' +
     '<button type="button" class="qty-btn" data-action="qty-step" data-delta="1" aria-label="Increase quantity">+</button></div>' +
-    '<div class="field-aux" id="adj-qty-hint">' + available + ' available to adjust</div></div>' +
+    '<div class="field-aux" id="adj-qty-hint"></div></div>' +
     '<div class="field"><label class="flabel" for="adj-date">Date</label><input class="inp" id="adj-date" name="date" type="date" value="' + date + '" max="' + todayISO() + '">' +
     '<div class="field-aux">&nbsp;</div></div>' +
     '<div class="field full"><label class="flabel" for="adj-reason">Label / reason</label>' +
     '<input class="inp" id="adj-reason" name="reason" type="text" maxlength="120" value="' + esc(reason) + '" placeholder="e.g. Damaged in transit, returned, stock count fix" required>' +
-    '<div class="field-aux">Saved with the stock-out record so you know why the units left.</div></div>' +
+    '<div class="field-aux">Saved with the adjustment record so you know why the units moved.</div></div>' +
     '<div class="field full"><div class="pnl-panel" style="margin-top:0">' +
+    '<div class="pp-row"><span>Stock before</span><b id="adj-before">0 units</b></div>' +
     '<div class="pp-row"><span>Stock after this adjustment</span><b id="adj-after">0 units</b></div>' +
     '<div class="pp-row"><span>Price charged</span><b>PKR 0 · no sale</b></div>' +
-    '<div class="pp-main"><div class="pp-label">Loss at landed cost<small id="adj-note">0 units removed</small></div>' +
+    '<div class="pp-main"><div class="pp-label"><span id="adj-effect-label">Loss at landed cost</span><small id="adj-note">0 units removed</small></div>' +
     '<div class="pp-val down" id="adj-loss">PKR 0</div></div></div></div>' +
     '</div></form>';
   openModal(modalShell({
     title: editing ? 'Edit adjustment' : 'Adjust stock',
-    sub: 'Remove units from stock at zero price — damage, return, sample or a stock-count correction.',
+    sub: 'Remove or add units at zero price — damage, return, sample or a stock-count fix. Every adjustment is kept as a record in Stock out › Adjustments.',
     cls: 'wide',
     body,
     footer: '<button type="button" class="btn ghost" data-action="close-modal">Cancel</button>' +
-      '<button type="submit" form="adjust-form" class="btn primary">' + icon('adjust') + (editing ? ' Save adjustment' : ' Remove from stock') + '</button>'
+      '<button type="submit" form="adjust-form" class="btn primary" id="adj-submit">' + icon('adjust') + ' <span id="adj-submit-text">Remove from stock</span></button>'
   }), {
     onMount(ov) {
       const form = ov.querySelector('#adjust-form');
@@ -3446,15 +3506,30 @@ function updateAdjustCalc(form) {
   const item = state.items.find((i) => i.id === form.dataset.itemId);
   if (!item) return;
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
-  const qty = clamp(int((form.querySelector('#adj-qty') || {}).value), 0, available);
+  const mode = (form.querySelector('input[name="adjdir"]:checked') || {}).value || (sale && isStockAdd(sale) ? 'add' : 'remove');
+  const add = mode === 'add';
+  const base = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
+  const qtyInput = form.querySelector('#adj-qty');
+  const qty = Math.max(1, int(qtyInput.value));
   const unitCost = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
   const set = (id, text) => { const el = form.querySelector('#' + id); if (el) el.textContent = text; };
-  set('adj-qty-hint', available + ' available to adjust · max ' + available);
-  set('adj-after', Math.max(0, available - qty) + ' units');
-  set('adj-note', qty + (qty === 1 ? ' unit removed' : ' units removed'));
-  set('adj-loss', money(unitCost * qty));
+  qtyInput.max = add ? '' : String(base);
+  set('adj-qty-label', add ? 'Units to add' : 'Units to remove');
+  set('adj-dir-hint', add
+    ? 'Extra units found, returned or missing from a count go back into this lot at cost.'
+    : 'Units leave the lot at zero price; their landed cost is recorded as a loss.');
+  set('adj-qty-hint', add ? 'No upper limit · add as many as you found' : base + ' available to remove · max ' + base);
+  set('adj-before', base + ' units');
+  set('adj-after', (add ? base + qty : Math.max(0, base - qty)) + ' units');
+  set('adj-note', qty + (qty === 1 ? ' unit' : ' units') + (add ? ' added' : ' removed'));
+  set('adj-effect-label', add ? 'Stock value added at cost' : 'Loss at landed cost');
+  const lossEl = form.querySelector('#adj-loss');
+  if (lossEl) {
+    lossEl.textContent = money(unitCost * qty);
+    lossEl.className = 'pp-val ' + (add ? 'up' : 'down');
+  }
+  const submitText = (form.closest('.modal') || form).querySelector('#adj-submit-text');
+  if (submitText) submitText.textContent = sale ? 'Save adjustment' : (add ? 'Add to stock' : 'Remove from stock');
 }
 
 function submitAdjustForm(form) {
@@ -3462,40 +3537,41 @@ function submitAdjustForm(form) {
   const item = state.items.find((i) => i.id === form.dataset.itemId);
   if (!item) { toast('This lot no longer exists.', 'err'); return; }
   const st = itemStats(item);
-  const otherSold = sale ? Math.max(0, st.soldQty - sale.qty) : st.soldQty;
-  const available = Math.max(0, num(item.units) - otherSold);
+  const mode = (form.querySelector('input[name="adjdir"]:checked') || {}).value || 'remove';
+  const add = mode === 'add';
+  const base = Math.max(0, st.remaining + (sale ? saleStockDelta(sale) : 0));
   const qty = int((form.querySelector('#adj-qty') || {}).value);
   const date = (form.querySelector('#adj-date') || {}).value || todayISO();
   const reason = ((form.querySelector('#adj-reason') || {}).value || '').trim().slice(0, 120);
-  if (!(qty >= 1)) return formError(form, 'adj-qty', 'Remove at least 1 unit.');
-  if (qty > available) return formError(form, 'adj-qty', 'Only ' + available + ' units can be removed from this lot.');
+  if (!(qty >= 1)) return formError(form, 'adj-qty', add ? 'Add at least 1 unit.' : 'Remove at least 1 unit.');
+  if (!add && qty > base) return formError(form, 'adj-qty', 'Only ' + base + ' units can be removed from this lot.');
   if (!reason) return formError(form, 'adj-reason', 'Enter a reason for the adjustment.');
   const costPKR = sale ? (sale.costPKR || st.calc.unitPKR) : st.calc.unitPKR;
-  const pnlPKR = -(costPKR * qty);
+  const pnlPKR = add ? 0 : -(costPKR * qty);
+  const after = add ? base + qty : Math.max(0, base - qty);
+  const record = {
+    itemName: item.name, date, qty, cur: 'PKR', unitPrice: 0, totalCur: 0, totalPKR: 0,
+    costPKR, pnlPKR, buyerType: 'walkin', accountId: null, accountName: '', customer: '',
+    kind: add ? 'adjust-add' : 'adjust', note: reason
+  };
 
   if (sale) {
-    Object.assign(sale, {
-      itemName: item.name, date, qty, cur: 'PKR', unitPrice: 0, totalCur: 0, totalPKR: 0,
-      costPKR, pnlPKR, buyerType: 'walkin', accountId: null, accountName: '',
-      customer: '', kind: 'adjust', note: reason
-    });
+    Object.assign(sale, record);
     if (!saveState()) return;
     closeAllModals();
     render();
-    toast('<b>Adjustment updated.</b> Loss ' + money(Math.abs(pnlPKR)) + ' · ' + esc(reason), 'info');
+    toast('<b>Adjustment updated.</b> ' + qty + (qty === 1 ? ' unit' : ' units') + (add ? ' added · stock ' : ' removed · loss ') +
+      (add ? after : money(Math.abs(pnlPKR))) + ' · ' + esc(reason), 'info');
     return;
   }
 
-  state.sales.push({
-    id: uid('sl'), itemId: item.id, itemName: item.name, date, qty, cur: 'PKR',
-    unitPrice: 0, totalCur: 0, totalPKR: 0, costPKR, pnlPKR,
-    buyerType: 'walkin', accountId: null, accountName: '', customer: '',
-    kind: 'adjust', note: reason, ts: Date.now()
-  });
+  state.sales.push({ id: uid('sl'), itemId: item.id, ...record, ts: Date.now() });
   if (!saveState()) return;
   closeAllModals();
   render();
-  toast('<b>' + qty + ' unit' + (qty === 1 ? '' : 's') + ' removed.</b> Loss ' + money(Math.abs(pnlPKR)) + ' · ' + esc(reason), 'info');
+  toast(add
+    ? '<b>' + qty + ' unit' + (qty === 1 ? '' : 's') + ' added.</b> Stock now ' + after + ' · ' + esc(reason)
+    : '<b>' + qty + ' unit' + (qty === 1 ? '' : 's') + ' removed.</b> Loss ' + money(Math.abs(pnlPKR)) + ' · ' + esc(reason), 'info');
 }
 
 /* ============================================================
@@ -3510,6 +3586,7 @@ function billNoOf(sale) {
 function billCanvas(sale) {
   const item = state.items.find((i) => i.id === sale.itemId);
   const adj = isAdjustment(sale);
+  const add = isStockAdd(sale);
   const W = 1440, H = 2037, M = 88;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -3559,7 +3636,7 @@ function billCanvas(sale) {
   text('AA', M + 47, 137, { w: 700, s: 40, c: '#ffffff', a: 'center' });
   text('Asad Aqil Computers', M + 122, 120, { w: 700, s: 43, c: '#ffffff' });
   text('Inventory OS · computers & accessories', M + 122, 158, { w: 400, s: 19, c: 'rgba(255,255,255,.82)' });
-  text(adj ? 'ADJUSTMENT NOTE' : 'SALES BILL', W - M, 108, { w: 700, s: 26, c: '#ffffff', a: 'right' });
+  text(add ? 'STOCK ADDED NOTE' : adj ? 'ADJUSTMENT NOTE' : 'SALES BILL', W - M, 108, { w: 700, s: 26, c: '#ffffff', a: 'right' });
   text('No. ' + billNoOf(sale), W - M, 146, { w: 500, s: 19, c: 'rgba(255,255,255,.9)', a: 'right' });
   text(fmtDate(sale.date), W - M, 178, { w: 400, s: 19, c: 'rgba(255,255,255,.8)', a: 'right' });
 
@@ -3568,20 +3645,22 @@ function billCanvas(sale) {
   text(adj ? 'STOCK ITEM' : 'BILLED TO', M, y0, { w: 700, s: 14, c: MUTED });
   const who = adj ? (item ? item.name : sale.itemName) : saleCustomerName(sale);
   text(fit(who, 720, 700, 31), M, y0 + 46, { w: 700, s: 31 });
-  const sub = adj
-    ? 'Stock written off · ' + (sale.note || 'no reason recorded')
-    : (sale.buyerType === 'account' ? 'Account customer · on credit' : 'Walk-in customer · paid in full');
+  const sub = add
+    ? 'Stock added back · ' + (sale.note || 'no reason recorded')
+    : adj
+      ? 'Stock written off · ' + (sale.note || 'no reason recorded')
+      : (sale.buyerType === 'account' ? 'Account customer · on credit' : 'Walk-in customer · paid in full');
   text(fit(sub, 760, 400, 18), M, y0 + 80, { s: 18, c: MUTED });
 
   const paid = !adj && sale.buyerType !== 'account';
-  const chip = adj ? 'NO CHARGE' : paid ? 'PAID' : 'ON CREDIT';
+  const chip = add ? 'STOCK ADDED' : adj ? 'NO CHARGE' : paid ? 'PAID' : 'ON CREDIT';
   g.font = F(700, 15);
   const chipW = g.measureText(chip).width + 36;
   const chipX = W - M - chipW;
-  g.fillStyle = adj ? '#f1f5f9' : paid ? '#dcfce7' : '#fef3c7';
+  g.fillStyle = add ? '#dcfce7' : adj ? '#f1f5f9' : paid ? '#dcfce7' : '#fef3c7';
   rr(chipX, y0 - 26, chipW, 36, 18); g.fill();
-  text(chip, chipX + chipW / 2, y0 - 2, { w: 700, s: 15, a: 'center', c: adj ? '#475569' : paid ? GREEN : AMBER });
-  text(adj ? 'Loss recorded at cost' : paid ? 'Paid in full' : 'Added to account',
+  text(chip, chipX + chipW / 2, y0 - 2, { w: 700, s: 15, a: 'center', c: add ? GREEN : adj ? '#475569' : paid ? GREEN : AMBER });
+  text(add ? 'Stock value recorded at cost' : adj ? 'Loss recorded at cost' : paid ? 'Paid in full' : 'Added to account',
     W - M, y0 + 46, { s: 18, c: MUTED, a: 'right' });
 
   /* table */
@@ -3600,9 +3679,11 @@ function billCanvas(sale) {
   g.strokeStyle = LINE; g.lineWidth = 2;
   g.beginPath(); g.moveTo(M, rY + rowH); g.lineTo(W - M, rY + rowH); g.stroke();
   text(fit(item ? item.name : sale.itemName, colQty - M - 120, 600, 25), M + 24, rY + 44, { w: 600, s: 25 });
-  const meta = adj
-    ? 'Stock adjustment · ' + (sale.note || 'no reason recorded')
-    : (sale.note || ('Sold from lot bought ' + fmtDate(item ? item.date : sale.date)));
+  const meta = add
+    ? 'Stock added back · ' + (sale.note || 'no reason recorded')
+    : adj
+      ? 'Stock written off · ' + (sale.note || 'no reason recorded')
+      : (sale.note || ('Sold from lot bought ' + fmtDate(item ? item.date : sale.date)));
   text(fit(meta, colQty - M - 120, 400, 17), M + 24, rY + 74, { s: 17, c: MUTED });
   text(String(sale.qty), colQty, rY + 52, { s: 22, a: 'right' });
   text(adj ? '—' : moneyC(sale.unitPrice), colUnit, rY + 52, { s: 22, a: 'right' });
@@ -3617,7 +3698,7 @@ function billCanvas(sale) {
     ty += 38;
   };
   if (adj) {
-    rowLine('Units written off', sale.qty + (sale.qty === 1 ? ' unit' : ' units'));
+    rowLine(add ? 'Units added' : 'Units written off', sale.qty + (sale.qty === 1 ? ' unit' : ' units'));
     rowLine('Reason', fit(sale.note || '—', 380, 500, 19));
   } else {
     rowLine('Subtotal', moneyC(sale.totalCur));
@@ -3628,9 +3709,9 @@ function billCanvas(sale) {
   g.strokeStyle = LINE; g.lineWidth = 2;
   g.beginPath(); g.moveTo(bx, ty); g.lineTo(W - M, ty); g.stroke();
   ty += 46;
-  text(adj ? 'LOSS AT COST' : 'TOTAL', bx, ty, { w: 700, s: 18, c: MUTED });
-  text(adj ? money(Math.abs(sale.pnlPKR)) : moneyC(sale.totalCur), W - M, ty + 12,
-    { w: 700, s: 38, c: adj ? RED : TEAL, a: 'right' });
+  text(add ? 'VALUE AT COST' : adj ? 'LOSS AT COST' : 'TOTAL', bx, ty, { w: 700, s: 18, c: MUTED });
+  text(add ? money((sale.costPKR || 0) * sale.qty) : adj ? money(Math.abs(sale.pnlPKR)) : moneyC(sale.totalCur), W - M, ty + 12,
+    { w: 700, s: 38, c: add ? TEAL : adj ? RED : TEAL, a: 'right' });
   if (!adj && sale.cur !== 'PKR') {
     text(money(sale.totalPKR) + ' equivalent', W - M, ty + 44, { s: 17, c: MUTED, a: 'right' });
   }
@@ -3645,7 +3726,7 @@ function billCanvas(sale) {
   const fy = H - 160;
   g.strokeStyle = LINE; g.lineWidth = 2;
   g.beginPath(); g.moveTo(M, fy - 42); g.lineTo(W - M, fy - 42); g.stroke();
-  text(adj ? 'This note records stock removed from inventory at zero price.' : 'Thank you for your business.',
+  text(add ? 'This note records stock added back to inventory at cost.' : adj ? 'This note records stock removed from inventory at zero price.' : 'Thank you for your business.',
     M, fy, { w: 600, s: 20 });
   text('Asad Aqil Computers · Inventory OS', M, fy + 34, { s: 16, c: MUTED });
   text('Generated ' + fmtDate(todayISO()) + ' · ' + billNoOf(sale), W - M, fy + 34, { s: 16, c: MUTED, a: 'right' });
@@ -3721,7 +3802,7 @@ function openBillModal(saleId) {
   cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', 'Bill ' + billNoOf(sale));
   openModal(modalShell({
-    title: isAdjustment(sale) ? 'Adjustment note' : 'Bill',
+    title: isStockAdd(sale) ? 'Stock added note' : isAdjustment(sale) ? 'Adjustment note' : 'Bill',
     sub: billNoOf(sale) + ' · ' + fmtDate(sale.date),
     cls: 'wide bill-modal',
     body: '<div class="bill-preview" id="bill-preview"></div>',
@@ -3909,19 +3990,21 @@ function openItemDetail(id) {
   if (!item) return;
   const st = itemStats(item);
   const c = st.calc;
-  const adjQty = sum(st.sales.filter(isAdjustment), (s) => s.qty);
-  const soldQty = st.soldQty - adjQty;
+  const writeOffQty = st.writeOffQty;
+  const addedQty = st.addedQty;
   const body = '<div class="detail-grid">' +
     '<div class="detail-box"><div class="d-label">Landed cost / unit</div><div class="d-val">' + money2(c.unitPKR) + '</div></div>' +
-    '<div class="detail-box"><div class="d-label">Stock left</div><div class="d-val">' + st.remaining + ' <small>of ' + item.units + ' units</small></div></div>' +
+    '<div class="detail-box"><div class="d-label">Stock left</div><div class="d-val">' + st.remaining + ' <small>of ' + st.totalUnits + ' units</small></div></div>' +
     '<div class="detail-box"><div class="d-label">Total expense</div><div class="d-val">' + money(c.totalPKR) + '</div></div>' +
     '<div class="detail-box"><div class="d-label">Stock value</div><div class="d-val">' + money(st.stockValue) + '</div></div>' +
     '</div>' +
     '<div class="lot-badges" style="margin-top:10px">' +
+    '<span class="badge mint flat">' + esc(itemTypeLabel(item.type)) + '</span>' +
     '<span class="badge ' + (item.handle ? 'gold' : 'flat') + '">' + (item.handle ? 'Handle' : 'No handle') + '</span>' +
     '<span class="badge ' + (item.loaded ? 'green' : 'flat') + '">' + (item.loaded ? 'Loaded' : 'Not loaded') + '</span>' +
-    '<span class="badge">' + soldQty + ' sold</span>' +
-    (adjQty ? '<span class="badge red flat">' + adjQty + ' adjusted</span>' : '') +
+    '<span class="badge">' + st.soldQty + ' sold</span>' +
+    (writeOffQty ? '<span class="badge red flat">' + writeOffQty + ' adjusted</span>' : '') +
+    (addedQty ? '<span class="badge green flat">' + addedQty + ' added</span>' : '') +
     '</div>' +
     '<div class="fs-title" style="margin-top:14px">Cost breakdown</div>' +
     '<div class="breakdown">' +
@@ -3936,10 +4019,12 @@ function openItemDetail(id) {
     (st.sales.length ? '<div class="fs-title" style="margin-top:14px">Sales from this lot</div>' +
       '<div class="item-sales">' + st.sales.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((s) =>
         '<div class="is-row"><span class="is-date">' + fmtDateShort(s.date) + '</span>' +
-        '<span class="is-main">' + (isAdjustment(s)
-          ? s.qty + ' × written off · ' + esc(s.note || 'no reason')
-          : s.qty + ' × ' + money(s.unitPrice, s.cur) + ' · ' + esc(saleCustomerName(s))) + '</span>' +
-        '<span class="is-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + signedMoney(s.pnlPKR) + '</span>' +
+        '<span class="is-main">' + (isStockAdd(s)
+          ? s.qty + ' × added back · ' + esc(s.note || 'no reason')
+          : isAdjustment(s)
+            ? s.qty + ' × written off · ' + esc(s.note || 'no reason')
+            : s.qty + ' × ' + money(s.unitPrice, s.cur) + ' · ' + esc(saleCustomerName(s))) + '</span>' +
+        '<span class="is-pnl ' + (s.pnlPKR >= 0 ? 'up' : 'down') + '">' + (isStockAdd(s) ? '—' : signedMoney(s.pnlPKR)) + '</span>' +
         '<span class="is-actions">' +
         '<button class="icon-btn subtle" data-action="adjust-sale" data-id="' + s.id + '" aria-label="Adjust stock" title="Adjust">' + icon('adjust') + '</button>' +
         '<button class="icon-btn subtle" data-action="bill-sale" data-id="' + s.id + '" aria-label="Bill" title="Bill">' + icon('bill') + '</button>' +
@@ -3948,11 +4033,11 @@ function openItemDetail(id) {
         '</span></div>').join('') + '</div>' : '');
   openModal(modalShell({
     title: item.name,
-    sub: 'Purchased ' + fmtDate(item.date) + ' · ' + item.units + ' units',
+    sub: 'Purchased ' + fmtDate(item.date) + ' · ' + item.units + ' units' + (st.addedQty ? ' · ' + st.addedQty + ' added' : ''),
     cls: 'wide',
     body,
     footer: '<button type="button" class="btn danger left" data-action="delete-item" data-id="' + item.id + '">' + icon('trash') + ' Delete</button>' +
-      '<button type="button" class="btn ghost" data-action="adjust-item" data-id="' + item.id + '"' + (st.remaining < 1 ? ' disabled' : '') + '>' + icon('adjust') + ' Adjust</button>' +
+      '<button type="button" class="btn ghost" data-action="adjust-item" data-id="' + item.id + '">' + icon('adjust') + ' Adjust</button>' +
       '<button type="button" class="btn ghost" data-action="edit-item" data-id="' + item.id + '">' + icon('pencil') + ' Edit</button>' +
       '<button type="button" class="btn primary" data-action="sell" data-id="' + item.id + '"' + (st.remaining < 1 ? ' disabled' : '') + '>' + icon('cart') + ' Sell</button>'
   }));
@@ -3978,8 +4063,8 @@ function deleteItemFlow(id) {
   const item = state.items.find((i) => i.id === id);
   if (!item) return;
   const st = itemStats(item);
-  if (st.soldQty > 0) {
-    toast('This lot has ' + st.soldQty + ' units sold or adjusted. Delete those stock-out records first.', 'err');
+  if (st.sales.length > 0) {
+    toast('This lot has ' + st.sales.length + ' stock-out record' + (st.sales.length === 1 ? '' : 's') + ' (sales or adjustments). Delete those records first.', 'err');
     return;
   }
   openConfirm({
@@ -4001,12 +4086,15 @@ function deleteSaleFlow(id) {
   const sale = state.sales.find((s) => s.id === id);
   if (!sale) return;
   const adj = isAdjustment(sale);
+  const add = isStockAdd(sale);
   openConfirm({
-    title: adj ? 'Delete adjustment?' : 'Delete sale?',
-    body: adj
-      ? 'Delete this write-off of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>The units return to stock and the loss is removed.'
-      : 'Delete the sale of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>Stock returns to the lot and any linked account charge is removed.',
-    cta: adj ? 'Delete adjustment' : 'Delete sale',
+    title: add ? 'Delete stock addition?' : adj ? 'Delete adjustment?' : 'Delete sale?',
+    body: add
+      ? 'Delete this addition of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>Those units are removed from stock again.'
+      : adj
+        ? 'Delete this write-off of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>The units return to stock and the loss is removed.'
+        : 'Delete the sale of <b>' + esc(sale.itemName) + '</b> (' + sale.qty + ' units)?<br>Stock returns to the lot and any linked account charge is removed.',
+    cta: add ? 'Delete addition' : adj ? 'Delete adjustment' : 'Delete sale',
     danger: true,
     onConfirm() {
       state.sales = state.sales.filter((s) => s.id !== id);
@@ -4014,7 +4102,7 @@ function deleteSaleFlow(id) {
       saveState();
       closeAllModals();
       render();
-      toast(adj ? 'Adjustment deleted. Stock restored.' : 'Sale deleted. Stock restored.', 'info');
+      toast(add ? 'Stock addition deleted. Units removed again.' : adj ? 'Adjustment deleted. Stock restored.' : 'Sale deleted. Stock restored.', 'info');
     }
   });
 }
@@ -5374,6 +5462,13 @@ document.addEventListener('click', (e) => {
     case 'delete-sale': deleteSaleFlow(id); break;
     case 'set-acc-cur': ui.accCur = el.dataset.cur || 'PKR'; render(); break;
     case 'filter-stock': ui.stockFilter = el.dataset.filter || 'all'; render(); break;
+    case 'toggle-stock-flag': {
+      if (el.dataset.flag === 'handled') ui.stockHandled = !ui.stockHandled;
+      if (el.dataset.flag === 'loaded') ui.stockLoaded = !ui.stockLoaded;
+      render();
+      break;
+    }
+    case 'filter-sales': ui.salesFilter = el.dataset.filter || 'all'; render(); break;
     case 'filter-hist': ui.histFilter = el.dataset.cur || 'all'; render(); break;
     case 'toggle-theme': toggleTheme(); break;
     case 'set-theme': applyTheme(el.dataset.theme || 'dark'); break;
@@ -5436,6 +5531,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'stock-type') { ui.stockType = e.target.value || 'all'; render(); return; }
   const itemForm = e.target.closest('#item-form');
   if (itemForm) updateItemCalc(itemForm);
   const sellForm = e.target.closest('#sell-form');
@@ -5443,6 +5539,8 @@ document.addEventListener('change', (e) => {
     updateSellCalc(sellForm);
     if (e.target.name === 'buyer' || e.target.id === 's-account') syncBuyerUI(sellForm);
   }
+  const adjustForm = e.target.closest('#adjust-form');
+  if (adjustForm && e.target.name === 'adjdir') updateAdjustCalc(adjustForm);
   const entryForm = e.target.closest('#entry-form');
   if (entryForm) updateEntryCalc(entryForm);
 });
@@ -5452,6 +5550,27 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     closeModal();
     return;
+  }
+  if (e.key === 'Enter') {
+    const sellForm = e.target.closest && e.target.closest('#sell-form');
+    if (sellForm) {
+      if (e.target.id === 's-qty') {
+        e.preventDefault();
+        const price = sellForm.querySelector('#s-price');
+        if (price) { price.focus({ preventScroll: true }); if (price.select) price.select(); }
+        return;
+      }
+      if (e.target.id === 's-price') {
+        const buyer = (sellForm.querySelector('input[name="buyer"]:checked') || {}).value || 'walkin';
+        const target = buyer === 'account' ? sellForm.querySelector('#s-account') : sellForm.querySelector('#s-customer');
+        if (target) {
+          e.preventDefault();
+          target.focus({ preventScroll: true });
+          if (target.tagName !== 'SELECT' && target.select) target.select();
+        }
+        return;
+      }
+    }
   }
   if (e.key === 'Enter' || e.key === ' ') {
     const hrefEl = e.target.closest && e.target.closest('[data-href]');
