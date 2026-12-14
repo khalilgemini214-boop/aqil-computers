@@ -1603,6 +1603,12 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .bill-canvas{box-shadow:0 6px 20px rgba(15,35,60,.14)}
 [data-theme="light"] .type-filter .inp{background:#fff}
 
+/* ---------- overview six cards / stock-out four tiles ---------- */
+.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sales-sums{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1120px){.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.sales-sums{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-sum.sold b{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -1751,7 +1757,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -2165,10 +2171,19 @@ function dashboardTotals() {
   const revenue = sum(state.sales, (s) => s.totalPKR);
   const pnl = sum(state.sales, (s) => s.pnlPKR);
   const unitsSold = sum(state.sales, (s) => saleStockDelta(s));
+  const soldSales = state.sales.filter((s) => !isAdjustment(s));
+  const soldValue = sum(soldSales, (s) => s.totalPKR);
+  const soldUnits = sum(soldSales, (s) => s.qty);
+  const soldCount = soldSales.length;
+  const monthKey = currentMonthKey();
+  const monthSales = soldSales.filter((s) => String(s.date || '').slice(0, 7) === monthKey);
+  const monthValue = sum(monthSales, (s) => s.totalPKR);
+  const monthUnits = sum(monthSales, (s) => s.qty);
+  const monthCount = monthSales.length;
   const receivable = state.accounts.reduce((acc, a) => acc + Math.max(0, -accountBalance(a.id)), 0);
   const advances = state.accounts.reduce((acc, a) => acc + Math.max(0, accountBalance(a.id)), 0);
   const withDue = state.accounts.filter((a) => accountBalance(a.id) < -0.5).length;
-  return { items, active, unitsLeft, stockValue, revenue, pnl, unitsSold, receivable, advances, withDue };
+  return { items, active, unitsLeft, stockValue, revenue, pnl, unitsSold, soldValue, soldUnits, soldCount, monthValue, monthUnits, monthCount, receivable, advances, withDue };
 }
 
 function lastDays(n) {
@@ -2357,6 +2372,7 @@ function activityCard() {
 function viewDashboard() {
   const t = dashboardTotals();
   const topLots = t.active.slice().sort((a, b) => b.stockValue - a.stockValue);
+  const monthName = parseISO(todayISO()).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 
   return '<div class="page-head"><div><div class="eyebrow">Overview · live</div>' +
     '<h1>' + greeting() + '.</h1>' +
@@ -2364,9 +2380,13 @@ function viewDashboard() {
     '<div class="head-actions"><a class="btn ghost" href="#/rates">' + icon('activity') + ' Rates</a>' +
     '<button class="btn primary" data-action="new-item">' + icon('plus') + ' New item</button></div></div>' +
     rateBar() +
-    '<div class="kpis">' +
+    '<div class="kpis six">' +
     '<div class="kpi" style="--kglow:rgba(94,234,212,.16)"><div class="kpi-top"><span class="kpi-label">Stock at cost</span><span class="kpi-ico">' + icon('box') + '</span></div>' +
     '<div class="kpi-val"><span class="code">PKR</span>' + nf(t.stockValue) + '</div><div class="kpi-sub">' + t.active.length + ' lots · ' + nf(t.unitsLeft) + ' units</div></div>' +
+    '<div class="kpi" style="--kglow:rgba(74,222,128,.14)"><div class="kpi-top"><span class="kpi-label">Total stock sold</span><span class="kpi-ico" style="color:var(--green);background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.16)">' + icon('cart') + '</span></div>' +
+    '<div class="kpi-val"><span class="code">PKR</span>' + nf(t.soldValue) + '</div><div class="kpi-sub">' + nf(t.soldCount) + ' sales · ' + nf(t.soldUnits) + ' units sold</div></div>' +
+    '<div class="kpi" style="--kglow:rgba(106,168,255,.14)"><div class="kpi-top"><span class="kpi-label">Stock sold this month</span><span class="kpi-ico" style="color:var(--blue);background:rgba(106,168,255,.08);border-color:rgba(106,168,255,.16)">' + icon('calendar') + '</span></div>' +
+    '<div class="kpi-val"><span class="code">PKR</span>' + nf(t.monthValue) + '</div><div class="kpi-sub">' + monthName + ' · ' + nf(t.monthCount) + ' sales · ' + nf(t.monthUnits) + ' units</div></div>' +
     '<div class="kpi" style="--kglow:rgba(106,168,255,.14)"><div class="kpi-top"><span class="kpi-label">Realised P&L</span><span class="kpi-ico" style="color:var(--blue);background:rgba(106,168,255,.08);border-color:rgba(106,168,255,.16)">' + icon('activity') + '</span></div>' +
     '<div class="kpi-val ' + (t.pnl >= 0 ? 'up' : 'down') + '"><span class="code">PKR</span>' + (t.pnl < 0 ? '-' : '') + nf(Math.abs(t.pnl)) + '</div>' +
     '<div class="kpi-sub">' + state.sales.length + ' sales · ' + nf(t.unitsSold) + ' units out</div></div>' +
@@ -2459,11 +2479,15 @@ function viewSales() {
   const revenue = sum(list, (s) => s.totalPKR);
   const pnl = sum(list, (s) => s.pnlPKR);
   const units = sum(list, (s) => saleStockDelta(s));
+  const soldList = list.filter((s) => !isAdjustment(s));
+  const soldUnits = sum(soldList, (s) => s.qty);
+  const soldValue = sum(soldList, (s) => s.totalPKR);
   return '<div class="sales-page"><div class="page-head"><div><div class="eyebrow">Stock out · sales</div><h1>Sales</h1></div>' +
     '<div class="head-actions"><button class="btn primary sales-add" data-action="new-sale">' + icon('plus') + ' Record sale</button></div></div>' +
     '<div class="card acc-sums sales-sums">' +
     '<div class="acc-sum revenue"><span>Revenue</span><b title="' + esc(money(revenue)) + '">' + money(revenue) + '</b></div>' +
     '<div class="acc-sum profit"><span>P&amp;L</span><b class="' + (pnl >= 0 ? 'up' : 'down') + '" title="' + esc(money(pnl)) + '">' + money(pnl) + '</b></div>' +
+    '<div class="acc-sum sold"><span>Stock sold</span><b title="' + esc(nf(soldUnits) + ' units · ' + money(soldValue) + ' across ' + soldList.length + ' sales') + '">' + nf(soldUnits) + ' units</b></div>' +
     '<div class="acc-sum units"><span>Units net</span><b>' + nf(units) + '</b></div>' +
     '</div>' +
     '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, customer, reason…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div>' +
