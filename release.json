@@ -1,7 +1,7 @@
 {
   "repo": "khalilgemini214-boop/aqil-computers",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "shell": "1.2.0",
   "released": "2026-12-14",
-  "notes": "- Overview: total stock sold value and stock sold value this month\n- Stock out: total stock sold in units alongside revenue, P&L and units net\n- Everything from 1.4.0: quantity-first selling, add/remove adjustments, item types and filters"
+  "notes": "- Stock out: removed the total units sold tile (Revenue, P&L and Units net remain)\n- Overview keeps total stock sold value and stock sold value this month\n- Everything from 1.5.0: quantity-first selling, add/remove adjustments, item types and filters"
 }

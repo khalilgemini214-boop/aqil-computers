@@ -1603,11 +1603,9 @@ body.on-ledger .tabbar{display:none}
 [data-theme="light"] .bill-canvas{box-shadow:0 6px 20px rgba(15,35,60,.14)}
 [data-theme="light"] .type-filter .inp{background:#fff}
 
-/* ---------- overview six cards / stock-out four tiles ---------- */
+/* ---------- overview six cards ---------- */
 .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sales-sums{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1120px){.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.sales-sums{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-sum.sold b{font-size:11px}}
 
 </style>
 </head>
@@ -1757,7 +1755,7 @@ body.on-ledger .tabbar{display:none}
 const LS_KEY = 'aqil_computers_v2';
 /* APP_VERSION is the human release number. APP_BUILD is stamped by sync.js on every
    build, so pushing a change is enough to trigger an update. */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const APP_BUILD = 'dev';
 const CURRENCIES = ['PKR', 'AED', 'AFN', 'USD'];
 const DEFAULT_RATES = { AED: 78.2014, AFN: 4.45, USD: 286.735 };
@@ -2479,15 +2477,11 @@ function viewSales() {
   const revenue = sum(list, (s) => s.totalPKR);
   const pnl = sum(list, (s) => s.pnlPKR);
   const units = sum(list, (s) => saleStockDelta(s));
-  const soldList = list.filter((s) => !isAdjustment(s));
-  const soldUnits = sum(soldList, (s) => s.qty);
-  const soldValue = sum(soldList, (s) => s.totalPKR);
   return '<div class="sales-page"><div class="page-head"><div><div class="eyebrow">Stock out · sales</div><h1>Sales</h1></div>' +
     '<div class="head-actions"><button class="btn primary sales-add" data-action="new-sale">' + icon('plus') + ' Record sale</button></div></div>' +
     '<div class="card acc-sums sales-sums">' +
     '<div class="acc-sum revenue"><span>Revenue</span><b title="' + esc(money(revenue)) + '">' + money(revenue) + '</b></div>' +
     '<div class="acc-sum profit"><span>P&amp;L</span><b class="' + (pnl >= 0 ? 'up' : 'down') + '" title="' + esc(money(pnl)) + '">' + money(pnl) + '</b></div>' +
-    '<div class="acc-sum sold"><span>Stock sold</span><b title="' + esc(nf(soldUnits) + ' units · ' + money(soldValue) + ' across ' + soldList.length + ' sales') + '">' + nf(soldUnits) + ' units</b></div>' +
     '<div class="acc-sum units"><span>Units net</span><b>' + nf(units) + '</b></div>' +
     '</div>' +
     '<div class="toolbar"><div class="search">' + icon('search') + '<input class="inp" id="sales-search" type="search" placeholder="Search item, customer, reason…" value="' + esc(ui.salesQuery) + '" autocomplete="off"></div>' +
